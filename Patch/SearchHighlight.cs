@@ -1,24 +1,65 @@
 using System;
 using System.Text;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SearchBarExtended.Patch
 {
 	internal static class SearchHighlight
 	{
-		internal static string MarkMatchPreservingTags(string text, string query)
+		// Offsets refer to visible characters only. The renderer never searches the markup.
+		internal struct TextMatch
+		{
+			internal readonly int Start, Length;
+			internal readonly bool Extended;
+			internal readonly string Literal;
+			internal List<TextMatch> More;
+			internal bool Found => Length > 0;
+
+			internal TextMatch(int start, int length, bool extended = false, string literal = null)
+			{
+				Start = start;
+				Length = length;
+				Extended = extended;
+				Literal = literal;
+				More = null;
+			}
+
+			internal void Add(TextMatch next)
+			{
+				if (!Found) this = next;
+				else
+				{
+					if (More == null) More = new List<TextMatch>();
+					More.Add(next);
+				}
+			}
+		}
+
+		internal static TextMatch Find(string text, string query, bool literalOnly = false)
+		{
+			if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(query)) return default;
+			string plain = StripTags(text);
+			int start = plain.IndexOf(query, StringComparison.OrdinalIgnoreCase);
+			if (start >= 0) return new TextMatch(start, query.Length, literal: query);
+			int length;
+			if (!literalOnly && PinyinSearch.TryGetExtendedRange(plain, query, out start, out length))
+				return new TextMatch(start, length, extended: true);
+			return default;
+		}
+
+		internal static string MarkMatchPreservingTags(string text, string query) =>
+			Render(text, Find(text, query));
+
+		internal static string Render(string text, TextMatch match)
 		{
 #if SPT_5_0_IL2CPP
 			if (!Settings.HighlightEnabled) return text;
 #endif
-			if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(query)) return text;
-			string plain = StripTags(text);
-			int start = plain.IndexOf(query, StringComparison.OrdinalIgnoreCase);
-			int length = query.Length;
-			bool literal = start >= 0;
-			if (!literal && (!PinyinSearch.HighlightEnabled ||
-				!PinyinSearch.TryGetExtendedRange(plain, query, out start, out length))) return text;
-
+			if (!match.Found || string.IsNullOrEmpty(text) || ContainsMarkTag(text) ||
+				(match.Extended && !PinyinSearch.HighlightEnabled)) return text;
+			int start = match.Start, length = match.Length, extra = 0;
+			string plain = match.Literal == null ? null : StripTags(text);
 			Color32 color = Settings.HighlightColorValue;
 			string mark = string.Format("<mark=#{0:X2}{1:X2}{2:X2}{3:X2}>", color.r, color.g, color.b, color.a);
 			StringBuilder result = new StringBuilder(text.Length + 32);
@@ -42,7 +83,13 @@ namespace SearchBarExtended.Patch
 					cursor += count;
 					visible += count;
 					if (visible < start + length) break;
-					start = literal ? plain.IndexOf(query, visible, StringComparison.OrdinalIgnoreCase) : -1;
+					if (match.More != null && extra < match.More.Count)
+					{
+						var nextHit = match.More[extra++];
+						start = nextHit.Start;
+						length = nextHit.Length;
+					}
+					else start = plain == null ? -1 : plain.IndexOf(match.Literal, visible, StringComparison.OrdinalIgnoreCase);
 				}
 				int next = end < 0 ? text.Length : end + 1;
 				result.Append(text, cursor, next - cursor);

@@ -200,7 +200,13 @@ namespace SearchBarExtended.Patch
 		protected void Invalidate() => _dirty = true;
 		protected void Progress(int current, int total) => _counter.text = $"{current}/{total}";
 		protected void Count(int n) => _counter.text = LanguageText.Count(n);
-		protected bool Matches(string text) => PinyinSearch.Matches(SearchHighlight.StripTags(text), Query);
+		protected bool Matches(string text) => PinyinSearch.Matches(text, Query);
+		protected bool MatchLabel(TMP_Text label, bool literalOnly = false)
+		{
+			var match = SearchHighlight.Find(Marks.Source(label), Query, literalOnly);
+			if (Highlight) Marks.Apply(label, match);
+			return match.Found;
+		}
 		protected void Mark(TMP_Text text)
 		{
 			if (Highlight) Marks.Apply(text, Query);

@@ -36,7 +36,7 @@ namespace SearchBarExtended.Patch
 					EFilterSource.Location => Settings.CharacterLocation.Value && !string.IsNullOrEmpty(template.LocationId) &&
 						Match((template.LocationId + " Name").Localized(null)),
 					EFilterSource.Target => Settings.CharacterTargets.Value &&
-						Match(QuestSearchFilterManager.ExtractObjectivesText(quest, characterPage: true)),
+						PinyinSearch.MatchesAny(QuestSearchFilterManager.ExtractObjectives(quest, characterPage: true), query, extendedOnly: true),
 					EFilterSource.Items => Settings.CharacterRewards.Value && MatchesReward(template, Match, query),
 					_ => false
 				};

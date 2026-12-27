@@ -64,11 +64,11 @@ namespace SearchBarExtended.Patch
 		protected override ScrollRect Scroll => (screen._skillList.isActiveAndEnabled
 			? screen._skillList._skillsContainer : screen._skillThumbs._skillsContainer)?.GetComponentInParent<ScrollRect>();
 
-		private static bool MatchSkill(Skill skill, SkillQuery query, string label)
+		private static bool MatchSkill(Skill skill, SkillQuery query, bool nameMatched)
 		{
 			if (query.Level.HasValue) return skill.SummaryLevel == query.Level.Value;
 			string key = skill.Id.ToString();
-			if (query.Matches(label) || query.Matches(key.Localized(null)) ||
+			if (nameMatched || query.Matches(key.Localized(null)) ||
 				(LanguageSearch.Has(SearchRules.EnglishNames) && query.Matches(key))) return true;
 			bool Description(string suffix)
 			{
@@ -102,17 +102,18 @@ namespace SearchBarExtended.Patch
 			if (!_listVisible)
 			{
 				foreach (var icon in screen._skillThumbs._skillsContainer.GetComponentsInChildren<SkillIcon>(false))
-					if (icon._skill != null) Row(icon, MatchSkill(icon._skill, query, null));
+					if (icon._skill != null) Row(icon, MatchSkill(icon._skill, query, false));
 				return;
 			}
 			foreach (var panel in screen._skillList._skillsContainer.GetComponentsInChildren<SkillPanel>(false))
 			{
 				if (panel._skill == null) continue;
-				bool match = MatchSkill(panel._skill, query, panel._name.text);
+				var name = query.Match(Marks.Source(panel._name));
+				bool match = MatchSkill(panel._skill, query, name.Found);
 				Row(panel, match);
 				if (!match || !Highlight) continue;
-				if (query.Level.HasValue) Marks.Apply(panel._level, query.Level.Value.ToString());
-				else query.Mark(Marks, panel._name);
+				if (query.Level.HasValue) query.MarkLevel(Marks, panel._level);
+				else Marks.Apply(panel._name, name);
 			}
 		}
 
@@ -123,7 +124,7 @@ namespace SearchBarExtended.Patch
 			var query = new SkillQuery(bar.Query, Settings.SkillDescription.Value);
 			if (query.Level.HasValue)
 			{
-				bar.Marks.Apply(tooltip._level, query.Level.Value.ToString());
+				query.MarkLevel(bar.Marks, tooltip._level);
 				return;
 			}
 			query.Mark(bar.Marks, tooltip._name);
@@ -177,9 +178,7 @@ namespace SearchBarExtended.Patch
 				foreach (var card in Selector._faceCards)
 				{
 					if (card == null || !card.gameObject.activeInHierarchy || card._label == null) continue;
-					bool found = Matches(card._label.text);
-					Row(card, found);
-					if (found) Mark(card._label);
+					Row(card, MatchLabel(card._label));
 				}
 			}
 		}
@@ -221,9 +220,7 @@ namespace SearchBarExtended.Patch
 			{
 				var label = button.GetComponentInChildren<TMP_Text>(true);
 				if (label == null) continue;
-				bool match = Matches(label.text);
-				Row(button, match);
-				if (match) Mark(label);
+				Row(button, MatchLabel(label));
 			}
 		}
 	}

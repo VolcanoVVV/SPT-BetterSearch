@@ -101,7 +101,7 @@ namespace SearchBarExtended
 			AchievementRarity = config.Bind(AchievementsSection, "稀有度", true, "搜索普通、罕见、传奇、赛季或对应的英文名称。");
 			AchievementSide = config.Bind(AchievementsSection, "适用阵营", true, "按成就标注的阵营搜索，如 PMC 或全部阵营。");
 			AchievementStatus = config.Bind(AchievementsSection, "达成状态", true, "搜索已达成、未达成、已完成或未完成。");
-			AchievementHighlight = config.Bind(AchievementsSection, "高亮搜索结果", true, "成就卡片和目标悬浮提示使用全局高亮颜色。匹配稀有度或阵营时标记成就名称，匹配状态时标记达成时间。");
+			AchievementHighlight = config.Bind(AchievementsSection, "高亮搜索结果", true, "只高亮成就卡片和目标悬浮提示中实际匹配的文字。");
 			AchievementHistory = config.Bind(AchievementsSection, "保持搜索历史", true, "再次打开成就页时保留本次游戏中的上一次输入。");
 
 			StoryBar = config.Bind(StorySection, "显示搜索栏", true, "在剧情页右上方搜索已开放的章节。自动定位到第一项，用左右箭头切换结果。");

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using static SearchBarExtended.Patch.SearchHighlight;
 using EFT.UI;
 using EFT.UI.Ragfair;
 using HarmonyLib;
@@ -32,8 +31,7 @@ namespace SearchBarExtended.Patch
 	{
 		private static readonly GameMember _nameField = GameMember.Find(typeof(NodeBaseView), "CategoryElementName");
 		private static readonly Dictionary<BrowseCategoriesPanel, string> _queries = new Dictionary<BrowseCategoriesPanel, string>();
-		private static readonly Dictionary<TMP_Text, string> _originalTexts = new Dictionary<TMP_Text, string>();
-		private static readonly Dictionary<TMP_Text, bool> _originalRichText = new Dictionary<TMP_Text, bool>();
+		private static readonly SearchMarks Marks = new SearchMarks();
 
 		internal static void SetQuery(BrowseCategoriesPanel panel, string value)
 		{
@@ -61,44 +59,15 @@ namespace SearchBarExtended.Patch
 			BrowseCategoriesPanel panel = view.GetComponentInParent<BrowseCategoriesPanel>(true);
 			string query;
 			if (panel == null || !CategorySearchScope.IsEnabled(panel) || !_queries.TryGetValue(panel, out query) ||
-				string.IsNullOrEmpty(query))
+				CategorySearchScope.ExcludeCategory(view.Node?.Data))
 			{
-				Restore(label);
+				Marks.Clear(label);
 				return;
 			}
-
-			string original;
-			if (!_originalTexts.TryGetValue(label, out original))
-			{
-				original = label.text ?? string.Empty;
-				_originalTexts[label] = original;
-				_originalRichText[label] = label.richText;
-			}
-			else if (!ContainsMarkTag(label.text))
-			{
-				original = label.text ?? string.Empty;
-				_originalTexts[label] = original;
-			}
-
-			string highlighted = MarkMatchPreservingTags(original, query);
-#if SPT_5_0_IL2CPP
-			if (highlighted == original && PinyinSearch.HighlightEnabled && EnglishNames.Matches(view.Node?.Data?.Name, query))
-				highlighted = MarkMatchPreservingTags(original, StripTags(original));
-#endif
-			if (!string.Equals(highlighted, original, StringComparison.Ordinal))
-			{
-				label.richText = true;
-				label.text = highlighted;
-			}
-			else
-			{
-				label.text = original;
-				bool richText;
-				if (_originalRichText.TryGetValue(label, out richText)) label.richText = richText;
-			}
+			Marks.Apply(label, query);
 		}
 
-		internal static void OnSettingsChanged()
+		internal static void OnSettingsChanged(bool refilter = false)
 		{
 			PruneDestroyedObjects();
 			BrowseCategoriesPanel[] panels = new BrowseCategoriesPanel[_queries.Count];
@@ -113,6 +82,14 @@ namespace SearchBarExtended.Patch
 				}
 				else
 				{
+#if SPT_5_0_IL2CPP
+					if (refilter && panel.isActiveAndEnabled && _queries.TryGetValue(panel, out var query))
+					{
+						panel._previousFilter = string.Empty;
+						_ = panel.Filter(query);
+						continue;
+					}
+#endif
 					RefreshPanel(panel);
 				}
 			}
@@ -126,18 +103,14 @@ namespace SearchBarExtended.Patch
 			for (int i = 0; i < views.Length; i++)
 			{
 				TMP_Text label = _nameField != null ? _nameField.GetValue(views[i]) as TMP_Text : null;
-				Restore(label);
+				Marks.Clear(label);
 			}
 		}
 
 		internal static void Shutdown()
 		{
-			TMP_Text[] labels = new TMP_Text[_originalTexts.Count];
-			_originalTexts.Keys.CopyTo(labels, 0);
-			for (int i = 0; i < labels.Length; i++) Restore(labels[i]);
+			Marks.Clear();
 			_queries.Clear();
-			_originalTexts.Clear();
-			_originalRichText.Clear();
 		}
 
 		private static string NormalizeQuery(BrowseCategoriesPanel panel, string value)
@@ -158,28 +131,10 @@ namespace SearchBarExtended.Patch
 			for (int i = 0; i < views.Length; i++) Apply(views[i]);
 		}
 
-		private static void Restore(TMP_Text label)
-		{
-			if (label == null) return;
-			string original;
-			if (_originalTexts.TryGetValue(label, out original))
-			{
-				if (ContainsMarkTag(label.text)) label.text = original;
-				_originalTexts.Remove(label);
-			}
-			bool richText;
-			if (_originalRichText.TryGetValue(label, out richText))
-			{
-				label.richText = richText;
-				_originalRichText.Remove(label);
-			}
-		}
-
 		private static void PruneDestroyedObjects()
 		{
 			RemoveDestroyedKeys(_queries);
-			RemoveDestroyedKeys(_originalTexts);
-			RemoveDestroyedKeys(_originalRichText);
+			Marks.Prune();
 		}
 
 		private static void RemoveDestroyedKeys<TKey, TValue>(Dictionary<TKey, TValue> dictionary) where TKey : UnityEngine.Object

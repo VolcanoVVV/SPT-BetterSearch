@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using TMPro;
+using static SearchBarExtended.Patch.SearchHighlight;
 
 namespace SearchBarExtended.Patch
 {
@@ -26,35 +27,73 @@ namespace SearchBarExtended.Patch
 
 		private static readonly string[] Prefixes = { "等级", "等級", "level", "lvl", "lv", "уровень", "ур", "レベル", "레벨" };
 
-		// A skill can qualify via another field. Only mark text matched in this label.
 		internal void Mark(SearchMarks marks, TMP_Text label, bool description = false)
 		{
-			if (label != null) marks.Apply(label, Text, Matches(label.text, description));
+			marks.Apply(label, Match(marks.Source(label), description));
 		}
 
-		internal bool Matches(string value, bool description = false)
-		{
-			if ((description && !IncludeDescription) || string.IsNullOrEmpty(value) || Level.HasValue) return false;
-			var plain = SearchHighlight.StripTags(value).Replace('％', '%');
-			if (!Text.Contains('%')) return PinyinSearch.Matches(plain, Text);
+		internal bool Matches(string value, bool description = false) => Match(value, description).Found;
 
-			// Keep the number boundary: 40% should not also find 140% or 1.40%.
-			string needle = Text.Replace(" ", "");
-			string source = plain.Replace(" ", "").Replace("\u00a0", "");
+		internal TextMatch Match(string value, bool description = false)
+		{
+			if ((description && !IncludeDescription) || string.IsNullOrEmpty(value) || Level.HasValue ||
+				string.IsNullOrEmpty(Text)) return default;
+			if (!Text.Contains('%')) return SearchHighlight.Find(value, Text);
+
+			string plain = StripTags(value).Replace('％', '%');
+			string needle = Compact(Text);
 			int start = needle.Length - 1;
-			if (needle[start] != '%') return source.Contains(needle, StringComparison.OrdinalIgnoreCase);
+			if (needle[start] != '%') return SearchHighlight.Find(plain, Text);
 			while (start > 0 && IsNumberPart(needle[start - 1])) start--;
-			if (start == needle.Length - 1) return source.Contains(needle, StringComparison.OrdinalIgnoreCase);
+			if (start == needle.Length - 1) return SearchHighlight.Find(plain, Text);
+
+			// Map the compact percentage back to the displayed text, preserving spaces and TMP tags.
 			string percent = needle[start..];
+			string source = Compact(plain);
+			TextMatch result = default;
 			for (int i = source.IndexOf(percent, StringComparison.Ordinal); i >= 0;
-				i = source.IndexOf(percent, i + 1, StringComparison.Ordinal))
+				i = source.IndexOf(percent, i + percent.Length, StringComparison.Ordinal))
 			{
 				if (i > 0 && IsNumberPart(source[i - 1])) continue;
-				if (start == 0 || PinyinSearch.Matches(source[..i], needle[..start])) return true;
+				int from = Offset(i);
+				if (start > 0 && !result.Found)
+				{
+					var prefix = SearchHighlight.Find(source[..i], needle[..start]);
+					if (!prefix.Found) continue;
+					int first = Offset(prefix.Start);
+					result.Add(new TextMatch(first, Offset(prefix.Start + prefix.Length - 1) + 1 - first, prefix.Extended));
+				}
+				result.Add(new TextMatch(from, Offset(i + percent.Length - 1) + 1 - from));
 			}
-			return false;
+			return result;
 
+			int Offset(int index)
+			{
+				if (source.Length == plain.Length) return index;
+				for (int p = 0; p < plain.Length; p++)
+					if (plain[p] != ' ' && plain[p] != '\u00a0' && index-- == 0) return p;
+				return plain.Length;
+			}
+
+			static string Compact(string text) => text.Replace(" ", "").Replace("\u00a0", "");
 			static bool IsNumberPart(char c) => char.IsDigit(c) || c == '.' || c == ',';
+		}
+
+		internal void MarkLevel(SearchMarks marks, TMP_Text label)
+		{
+			string plain = StripTags(marks.Source(label));
+			string digits = Level.Value.ToString(CultureInfo.InvariantCulture);
+			for (int i = plain.IndexOf(digits, StringComparison.Ordinal); i >= 0;
+				i = plain.IndexOf(digits, i + 1, StringComparison.Ordinal))
+			{
+				int end = i + digits.Length;
+				if ((i == 0 || !char.IsDigit(plain[i - 1])) && (end == plain.Length || !char.IsDigit(plain[end])))
+				{
+					marks.Apply(label, new TextMatch(i, digits.Length));
+					return;
+				}
+			}
+			marks.Clear(label);
 		}
 	}
 }

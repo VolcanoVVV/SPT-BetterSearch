@@ -159,17 +159,27 @@ namespace SearchBarExtended.Patch
 
 		private static void Postfix(object __instance, CategoryNode x, ref bool __result)
 		{
-			// Keep native SearchQuery token matches and only supplement missed names.
-			if (__result || x == null || __instance == null) return;
+			if (x == null || __instance == null) return;
+			var data = x.Data;
+			if (data == null || (__result && data.Type == ENodeType.Item)) return;
 			SearchQuery searchQuery = _queryMember.GetValue(__instance) as SearchQuery;
 			string query = searchQuery?._text?.Trim();
-			if (string.IsNullOrEmpty(query) || query[0] == '#' ||
-				(query.Length >= 3 && !Settings.IsPinyinSearchEnabled && LanguageSearch.Rules == SearchRules.None)) return;
+			if (string.IsNullOrEmpty(query) || query[0] == '#') return;
 
 			BrowseCategoriesPanel panel = _panelMember.GetValue(__instance) as BrowseCategoriesPanel;
 			if (panel == null || !CategorySearchScope.IsEnabled(panel) ||
-				query.Length < CategorySearchScope.GetMinimumLength(panel, query) || !panel.Allowed(x)) return;
-			string name = x.Data?.Name;
+				query.Length < CategorySearchScope.GetMinimumLength(panel, query)) return;
+
+			// A category can only match its own name, never a child item or alias.
+			if (data.Type == ENodeType.Category)
+			{
+				__result = !CategorySearchScope.ExcludeCategory(data) && panel.Allowed(x) &&
+					data.Name != null && PinyinSearch.Matches(data.Name.Localized(null), query);
+				return;
+			}
+			if (__result || (query.Length >= 3 && !Settings.IsPinyinSearchEnabled && LanguageSearch.Rules == SearchRules.None) ||
+				!panel.Allowed(x)) return;
+			string name = data.Name;
 			if (name != null) __result = PinyinSearch.Matches(name.Localized(null), query) || EnglishNames.Matches(name, query);
 		}
 
@@ -220,11 +230,11 @@ namespace SearchBarExtended.Patch
 
 			string paddedValue = _valueField != null ? _valueField.GetValue(__instance) as string : null;
 			string query = string.IsNullOrEmpty(paddedValue) ? string.Empty : paddedValue.TrimEnd();
-			string localizedName = x != null && x.Data != null && x.Data.Name != null
-				? x.Data.Name.Localized(null)
-				: null;
-			__result = x != null && panel.Allowed(x) && !string.IsNullOrEmpty(query) &&
-				PinyinSearch.Matches(localizedName, query);
+			if (string.IsNullOrEmpty(query) || query[0] == '#' ||
+				query.Length < CategorySearchScope.GetMinimumLength(panel, query)) return true;
+			var data = x?.Data;
+			__result = data != null && !CategorySearchScope.ExcludeCategory(data) &&
+				panel.Allowed(x) && data.Name != null && PinyinSearch.Matches(data.Name.Localized(null), query);
 			return false;
 		}
 
@@ -301,6 +311,11 @@ namespace SearchBarExtended.Patch
 
 		[ThreadStatic]
 		internal static float DebounceSeconds;
+
+		internal static bool ExcludeCategory(HandbookData data)
+		{
+			return data != null && data.Type == ENodeType.Category && Settings.IncludeCategories?.Value != true;
+		}
 
 		internal static bool IsEnabled(BrowseCategoriesPanel panel)
 		{

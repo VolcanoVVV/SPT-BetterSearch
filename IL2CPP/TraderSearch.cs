@@ -177,9 +177,7 @@ namespace SearchBarExtended.Patch
 		{
 			foreach (var item in Rows.GetComponentsInChildren<ClothingItem>(false))
 			{
-				bool match = TraderName.Matches(item._clothingName?.text, Query, Settings.TraderLiteralNames.Value);
-				Row(item, match);
-				if (match) Mark(item._clothingName);
+				Row(item, MatchLabel(item._clothingName, Settings.TraderLiteralNames.Value));
 			}
 		}
 

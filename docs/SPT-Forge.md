@@ -44,6 +44,7 @@ In a non-English interface, enable English item aliases to use names like `Bolts
 #### F12 settings
 
 - **01. General and language** — Adjust highlighting, remembered queries and search bar scale (70–150%, default 100%). Text scales with the field.
+- **02. Market, handbook and stash** — Searches show items by default. Turn on **Include matching categories** to also see categories whose names match your query in the flea market, handbook and preset lists.
 - **03. Trader items and clothing** — Select any combination of full names, short names, descriptions, stats and effects. Enable **Effects** to search for `heavy bleeding`. Select at least one field.
 - **05. Achievements and character** — Turn on **Advanced settings** to include skill descriptions and leveling tips. Both are excluded by default.
 - **07 / 08** — Advanced controls for remembering queries on six screens and setting individual heights for 13 types of search bar.
@@ -95,6 +96,7 @@ In a non-English interface, enable English item aliases to use names like `Bolts
 #### F12 设置
 
 - **01. 基础与语言**　设置高亮、记住上次输入和整体缩放。默认 100%，范围 70%–150%，字号随搜索框高度变化。
+- **02. 市场、手册与仓库**　跳蚤市场、手册和预设配装默认只显示匹配的物品。开启“搜索分类名称”后，也会显示名称匹配的分类。
 - **03. 商人商品与服装**　可多选全名、短名、描述、属性与数值、使用功效。勾选“使用功效”后可搜“大出血”。请至少选择一个字段。
 - **05. 成就与角色**　技能介绍和升级方式默认不参与搜索。需要时打开 F12 顶部的高级设置，勾选“搜索技能说明与升级方式”。
 - **07 / 08**　在高级设置中可分别调整六个界面的输入记忆和 13 类搜索框的高度。
@@ -156,6 +158,7 @@ In a non-English interface, enable English item aliases to use names like `Bolts
 #### F12 の設定
 
 - **01. 基本と言語** — 強調表示、前回の入力の保持、検索欄の倍率を変更できます。倍率は 70～150%（初期値 100%）で、文字の大きさも連動します。
+- **02. フリマ・ハンドブック・スタッシュ** — フリーマーケット、ハンドブック、プリセットの検索結果には、初期設定ではアイテムだけが表示されます。「カテゴリー名も検索」をオンにすると、名前が一致するカテゴリーも表示されます。
 - **03. トレーダーの商品と衣装** — 商品名、略称、説明、性能・数値、使用効果から検索対象を 1 つ以上選びます。出血を止める医薬品を探すときは「使用効果」をオンにしてください。
 - **05. 実績とキャラクター** — スキルの説明とレベルアップ方法は初期設定では検索対象外です。F12 の詳細設定を表示し、「スキルの説明とレベルアップ方法も検索」をオンにすると追加できます。
 - **07 / 08** — 詳細設定で、6 つの画面ごとに前回の入力を保持するかどうかを選べます。13 種類の検索欄の高さも個別に調整できます。
@@ -219,6 +222,7 @@ In a non-English interface, enable English item aliases to use names like `Bolts
 #### F12 설정
 
 - **01. 기본 및 언어** — 검색 결과 강조, 마지막 검색어 기억, 검색창 배율을 조절합니다. 기본 배율은 100%이며 70–150% 범위에서 조정할 수 있습니다. 글자 크기도 함께 바뀝니다.
+- **02. 플리마켓, 도감 및 보관함** — 플리마켓, 도감, 프리셋에서는 기본적으로 아이템만 검색합니다. ‘분류 이름도 검색’을 켜면 검색어와 이름이 일치하는 분류도 표시됩니다.
 - **03. 상인 상품 및 의상** — 상품명, 약칭, 설명, 속성 및 수치, 사용 효과 중 하나 이상 선택하세요. 출혈을 치료하는 아이템을 찾으려면 ‘사용 효과’를 켜세요.
 - **05. 업적 및 캐릭터** — 기본적으로 스킬 설명과 레벨을 올리는 방법은 검색에서 제외됩니다. F12 고급 설정에서 ‘스킬 설명 및 레벨 상승 방법 포함’을 켜면 함께 검색합니다.
 - **07 / 08** — 고급 설정에서 화면 6곳의 검색어 기억 여부와 검색창 13종의 높이를 개별적으로 조절할 수 있습니다.

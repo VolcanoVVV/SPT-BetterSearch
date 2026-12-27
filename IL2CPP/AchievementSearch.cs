@@ -280,12 +280,12 @@ namespace SearchBarExtended.Patch
 				string rarity = template.Rarity.ToString();
 				if (Match(rarity) || Match(("Achievements/Tab/" + rarity + "Rarity").Localized(null))) return true;
 			}
-			if (Settings.AchievementSide.Value && Match(template.PlayerSide switch
+			if (Settings.AchievementSide.Value && (template.PlayerSide switch
 			{
-				ETaskPlayerSide.All => LanguageText.Get("全部阵营"),
-				ETaskPlayerSide.Savage => LanguageText.Get("Scav 拾荒者"),
-				ETaskPlayerSide.Pmc => "PMC",
-				_ => "PMC " + template.PlayerSide
+				ETaskPlayerSide.All => Match(LanguageText.Get("全部阵营")),
+				ETaskPlayerSide.Savage => Match(LanguageText.Get("Scav 拾荒者")),
+				ETaskPlayerSide.Pmc => Match("PMC"),
+				_ => Match("PMC") || Match(template.PlayerSide.ToString())
 			})) return true;
 			return Settings.AchievementStatus.Value && LanguageText.AllowsStatus(achievement.IsComplete, _query) && Match(StatusText(achievement));
 		}
@@ -297,21 +297,13 @@ namespace SearchBarExtended.Patch
 			try
 			{
 				if (_screen == null || (!Building && !view.transform.IsChildOf(_screen.transform))) return;
-				bool title = Marks.Apply(view._titleText, _query, Settings.AchievementTitle.Value);
-				bool description = Marks.Apply(view._descriptionText, _query, Settings.AchievementDescription.Value);
+				Marks.Apply(view._titleText, _query, Settings.AchievementTitle.Value);
+				Marks.Apply(view._descriptionText, _query, Settings.AchievementDescription.Value);
 				var achievement = view.Achievement;
-				bool searchStatus = Settings.AchievementStatus.Value && achievement != null &&
-					LanguageText.AllowsStatus(achievement.IsComplete, _query);
-				bool status = Marks.Apply(view._unlockDateText, _query, searchStatus);
-				if (title || description || status) return;
-
-				// Rarity, side and completion aliases may have no literal label on the card.
-				if (achievement?.Template == null) return;
-				bool Metadata(string value) => SearchMarks.CanHighlight(value, _query);
-				if (searchStatus && Metadata(StatusText(achievement)))
-					Marks.Entire(view._unlockDateText);
-				else if (MatchesMetadata(achievement, Metadata))
-					Marks.Entire(view._titleText);
+				bool status = Settings.AchievementStatus.Value && achievement != null &&
+					LanguageText.AllowsStatus(achievement.IsComplete, _query) &&
+					PinyinSearch.Matches(StatusText(achievement), _query);
+				Marks.Apply(view._unlockDateText, _query, status);
 			}
 			catch (Exception ex) { Report(ex); }
 		}

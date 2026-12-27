@@ -52,7 +52,7 @@ namespace SearchBarExtended
 			Rule(SearchRules.Initials, "Choseong", "kr", "초성으로 검색합니다.");
 			Rule(SearchRules.Jamo, "Jamo", "kr", "자모로 검색합니다.");
 			Rule(SearchRules.Spaces, "Spaces", "kr", "띄어쓰기를 무시합니다.");
-			Rule(SearchRules.EnglishNames, "英文物品别名", null, "允许用英文全名或简称搜索本地化物品，命中后高亮整个名称。");
+			Rule(SearchRules.EnglishNames, "英文物品别名", null, "允许用英文全名或简称搜索本地化物品。只有显示文本中匹配的部分会高亮。");
 			ExtendedHighlight = Bind(LanguageSection, "扩展匹配高亮", true, "高亮使用语言规则命中的文字。");
 			Translate();
 			ApplyRules();
@@ -78,13 +78,13 @@ namespace SearchBarExtended
 				tag.IsAdvanced = false;
 				string[] parts = LanguageText.Get(key).Split('~', 2);
 				tag.DispName = parts[0];
-				if (entry == Settings.EnablePinyinResultHighlight && code == "ch") tag.DispName = "高亮拼音与英文别名";
+				if (entry == Settings.EnablePinyinResultHighlight && code == "ch") tag.DispName = "高亮拼音匹配";
 				if (entry == CharacterPinyin && code == "ch") tag.DispName = "启用扩展匹配";
 				if (entry == ExtraHighlight && code == "ch") tag.DispName = "附加界面文字高亮";
 				tag.Description = section == Settings.HeightSection ? LanguageText.Get("按界面单位调整搜索框高度，字体随高度缩放。") :
 					parts.Length == 2 ? parts[1] : entry.Description.Description;
 				if (entry == Settings.EnablePinyinResultHighlight && code == "ch")
-					tag.Description = "高亮拼音、首字母和英文物品别名的匹配结果，关闭后仍高亮原文。";
+					tag.Description = "高亮拼音和首字母对应的文字，关闭后仍高亮原文。";
 				if (entry == Settings.CharacterPinyin && code == "ch")
 					tag.Description = "在支线与行动任务中补充拼音和公开奖励的英文别名匹配，不影响原生搜索。";
 			}
@@ -126,6 +126,7 @@ namespace SearchBarExtended
 			Group("02. 市场、手册与仓库");
 			Add(FixFleaSearch);
 			Add(FixHandbookSearch);
+			Add(IncludeCategories);
 			Add(FixStashSearch);
 			Details("跳蚤市场", FleaSearchCjkMinLength, FleaSearchLatinMinLength, FleaSearchDebounceSeconds);
 			Details("手册与配装", HandbookSearchCjkMinLength, HandbookSearchLatinMinLength, HandbookSearchDebounceSeconds);

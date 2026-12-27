@@ -78,19 +78,18 @@ namespace SearchBarExtended.Patch
 			return _available;
 		}
 
-		internal static bool Matches(string text, string query)
+		internal static bool Matches(string text, string query) => SearchHighlight.Find(text, query).Found;
+
+		// Keep adjacent goals separate even when a language rule removes spaces.
+		internal static bool MatchesAny(string[] fields, string query, bool extendedOnly = false)
 		{
-			if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(query))
+			if (fields == null || string.IsNullOrEmpty(query)) return false;
+			foreach (string field in fields)
 			{
-				return false;
+				if (string.IsNullOrEmpty(field)) continue;
+				if (extendedOnly ? TryGetExtendedRange(field, query, out _, out _) : Matches(field, query)) return true;
 			}
-			if (text.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
-			{
-				return true;
-			}
-			int sourceStart;
-			int sourceLength;
-			return TryGetExtendedRange(text, query, out sourceStart, out sourceLength);
+			return false;
 		}
 
 		internal static bool HighlightEnabled =>

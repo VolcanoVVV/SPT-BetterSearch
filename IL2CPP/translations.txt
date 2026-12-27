@@ -47,6 +47,7 @@ Scav 拾荒者|Scav|Scav Дикий|Scav スカブ|Scav 스캐브
 稀有度|Rarity~Match localized or English rarity names.|Редкость~Искать по редкости на русском или английском.|レア度~日本語または英語のレア度で検索します。|희귀도~한국어 또는 영어 희귀도로 검색합니다.
 适用阵营|Faction~Filter by faction or all factions.|Сторона~Искать по стороне или по всем сторонам.|陣営~陣営や全陣営で検索します。|진영~해당 진영 또는 모든 진영으로 검색합니다.
 达成状态|Status~Search for unlocked or locked achievements.|Статус~Поиск по словам «получено» и «закрыто».|達成状況~達成済みや未達成で検索します。|달성 상태~달성 또는 미달성으로 찾습니다.
+搜索分类名称|Include matching categories~Show matching category names alongside items in flea market, handbook and preset searches.|Искать по названиям категорий~Показывать подходящие категории вместе с предметами на барахолке, в справочнике и сборках.|カテゴリー名も検索~フリーマーケット、ハンドブック、プリセットで名前が一致するカテゴリーも表示します。|분류 이름도 검색~플리마켓, 도감, 프리셋에서 검색어와 일치하는 분류도 표시합니다.
 高亮搜索结果|Highlight matches~Use the shared highlight color for matches and objective tooltips.|Подсветка результатов~Выделять совпадения и цели в подсказках общим цветом.|検索結果を強調~一致箇所や目標のツールチップを共通の色で強調します。|검색 결과 강조~일치하는 내용과 목표 툴팁에 공통 강조 색상을 적용합니다.
 章节名称|Chapter name~Search visible chapter names.|Название главы~Искать по названиям доступных глав.|チャプター名~表示可能な章の名前を検索します。|챕터명~표시된 챕터 이름을 검색합니다.
 剧情记录|Story notes~Jump to the matching passage in unlocked notes.|Записи~Перейти к совпадению в открытых записях.|記録~入手済みの記録で一致する段落に移動します。|스토리 기록~획득한 기록에서 일치하는 문단으로 이동합니다.

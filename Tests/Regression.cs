@@ -74,6 +74,31 @@ foreach (string input in new[] { "力量", "liliang", "ll" })
 var unrelatedPercent = new TMPro.TMP_Text { text = "降低时间 140%" };
 new SkillQuery("40%").Mark(new SearchMarks(), unrelatedPercent);
 Check(unrelatedPercent.text == "降低时间 140%", "do not mark unrelated percent in another buff");
+var mixed = new TMPro.TMP_Text { text = "140% / <b>40%</b> / 1.40% / 40 ％ / 140%" };
+var numericMarks = new SearchMarks();
+new SkillQuery("40%").Mark(numericMarks, mixed);
+Check(mixed.text == $"140% / <b>{mark}40%</mark></b> / 1.40% / {mark}40 ％</mark> / 140%", "only exact percentages in one buff");
+new SkillQuery("140%").Mark(numericMarks, mixed);
+Check(mixed.text == $"{mark}140%</mark> / <b>40%</b> / 1.40% / 40 ％ / {mark}140%</mark>", "switch percentage without nesting");
+numericMarks.Clear();
+var compound = new TMPro.TMP_Text { text = buffLabel };
+new SkillQuery("zyxg40%").Mark(numericMarks, compound);
+Check(compound.text == $"提升饮食的{mark}增益效果</mark> <color=#54c1ff>{mark}40%</mark></color>", "initials and percentage preserve markup");
+var levelLabel = new TMPro.TMP_Text { text = "等级 4 / 40" };
+new SkillQuery("4").MarkLevel(numericMarks, levelLabel);
+Check(levelLabel.text == $"等级 {mark}4</mark> / 40", "exact level highlight");
+numericMarks.Clear();
+var goals = new[] { "上交物品：“汽车蓄电池”", "上交物品：“火花塞”" };
+Check(PinyinSearch.Matches(string.Join(" ", goals), "cs"), "reproduce joined objective false positive");
+foreach (bool extendedOnly in new[] {true, false})
+{
+	Check(!PinyinSearch.MatchesAny(goals, "cs", extendedOnly), "do not cross objective boundaries");
+	Check(PinyinSearch.MatchesAny(goals, "hhs", extendedOnly), "match an individual objective");
+}
+Check(!PinyinSearch.MatchesAny(new[] { "寻找", "飞机" }, "寻找飞机"), "separate literal objectives");
+Check(!PinyinSearch.MatchesAny(null, "abc"), "objectives disabled");
+Check(!PinyinSearch.Matches("<color=#00FF00>螺栓</color>", "00ff00"), "ignore markup in shared matching");
+Check(!PinyinSearch.Matches(mark + "力量</mark>", "mark"), "ignore old highlights");
 Check(PinyinSearch.Matches("6B23-1 防弹衣（数码丛林迷彩）","fdy") &&
 	PinyinSearch.Matches("6B23-1 防弹衣（数码丛林迷彩）","fangdanyi"), "slot item full and abbreviated search");
 Check(PinyinSearch.Matches("阿斯缇亚","asty"), "voice initials");
@@ -119,9 +144,17 @@ label.text = "四海为家";
 marks.Clear();
 Check(label.text == "四海为家", "do not overwrite pooled row");
 Check(!marks.Apply(label, "四海", false) && !label.richText, "section highlight off");
-marks.Entire(label);
-Check(label.text == mark + "四海为家</mark>", "metadata highlight");
+Check(!marks.Apply(label, "PMC") && label.text == "四海为家", "metadata does not highlight the title");
+marks.Apply(label, "四海");
+Check(marks.Source(label) == "四海为家", "search source is unmarked");
+marks.Apply(label, "四海");
+Check(label.text == mark + "四海</mark>为家", "same result never nests marks");
+label.text = "<mark=#FF0000>新内容</mark>";
 marks.Clear();
+Check(label.text == "<mark=#FF0000>新内容</mark>" && label.richText, "keep external marks when a pooled label changes");
+Check(!marks.Apply(label, "新内容"), "never nest a mod mark in an external mark");
+marks.Clear();
+label = new TMPro.TMP_Text();
 const string objective = "以幸存状态撤离海关: 0/1";
 foreach (string term in new[] { "海关", "haiguan", "hg" })
 {
@@ -137,7 +170,7 @@ Check(marks.Apply(label, "feiji") && label.text == "我和 <b>Mechanic</b> 聊�
 marks.Clear();
 Check(label.richText && label.text == "我和 <b>Mechanic</b> 聊到了飞机", "restore story markup");
 Settings.IsPinyinResultHighlightEnabled = false;
-Check(!SearchMarks.CanHighlight("普通", "putong") && SearchMarks.CanHighlight("普通", "普通"), "metadata pinyin setting");
+Check(PinyinSearch.Matches("普通", "putong") && MarkMatchPreservingTags("普通", "putong") == "普通", "disabled highlighting leaves filtering enabled");
 Check(!marks.Apply(label, "feiji") && marks.Apply(label, "飞机"), "literal highlight when pinyin highlight off");
 marks.Clear();
 Check(MarkMatchPreservingTags("螺栓", "ls") == "螺栓", "pinyin highlight off");
@@ -161,6 +194,7 @@ void Find(SearchRules rules, string text, string query, string expected)
 }
 Settings.IsPinyinResultHighlightEnabled = true;
 Find(SearchRules.Separators, "Rifle AK-74M", "ak 74m", "AK-74M");
+Check(!PinyinSearch.MatchesAny(new[] { "AK", "74M" }, "ak74"), "separator removal must not merge goals");
 Check(MarkMatchPreservingTags("AK-<b>74</b>M", "ak74") == mark + "AK-</mark><b>" + mark + "74</mark></b>M", "separators across tags");
 Check(!PinyinSearch.Matches("no match", "---"), "empty folded query");
 Check(!PinyinSearch.Matches("AK-74", "ак74"), "no mixed-script substitution");

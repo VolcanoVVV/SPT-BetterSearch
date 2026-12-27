@@ -274,8 +274,9 @@ namespace SearchBarExtended
 				if (shared || history || setting == Settings.KeepFleaSearchHistory ||
 					setting == Settings.KeepHandbookSearchHistory || setting == Settings.KeepBuildsSearchHistory)
 					CategorySearchHistoryManager.OnSettingsChanged();
-				if (shared || highlighting || setting == Settings.FixFleaSearch || setting == Settings.FixHandbookSearch)
-					CategorySearchHighlightManager.OnSettingsChanged();
+				if (shared || highlighting || setting == Settings.FixFleaSearch || setting == Settings.FixHandbookSearch ||
+					setting == Settings.IncludeCategories)
+					CategorySearchHighlightManager.OnSettingsChanged(setting == Settings.IncludeCategories);
 				if (shared || highlighting || history || setting == Settings.EnableTaskListSearchBar ||
 					section == Settings.SearchTaskTitle.Definition.Section)
 					QuestSearchFilterManager.OnSettingsChanged();

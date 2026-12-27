@@ -125,6 +125,7 @@
     <Compile Include="Patch\FleaSearchFix.cs" />
 	<Compile Include="Patch\PinyinSearch.cs" />
 	<Compile Include="Patch\SearchHighlight.cs" />
+	<Compile Include="Patch\SearchMarks.cs" />
 	<Compile Include="Patch\StashSearchFix.cs" />
     <Compile Include="Patch\TaskSearchBar.cs" />
     <Compile Include="Patch\TaskSearchFilter.cs" />

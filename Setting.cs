@@ -12,6 +12,7 @@ namespace SearchBarExtended
 		internal static ConfigEntry<bool> ModEnabled;
 		internal static ConfigEntry<bool> FixFleaSearch;
 		internal static ConfigEntry<bool> FixHandbookSearch;
+		internal static ConfigEntry<bool> IncludeCategories;
 #if !SPT_3_11
 		internal static ConfigEntry<bool> FixStashSearch;
 #endif
@@ -101,6 +102,7 @@ namespace SearchBarExtended
 #endif
 			ModEnabled = config.Bind("1. 通用", "模组启用", true, "控制整个模组是否启用。");
 			FixFleaSearch = config.Bind("1. 通用", "跳蚤市场 搜索修复", true, "修复跳蚤市场搜索的最小长度和防抖时间。");
+			IncludeCategories = config.Bind("1. 通用", "搜索分类名称", false, "跳蚤市场、手册和预设配装默认只显示匹配的物品。开启后也显示名称匹配的分类。清空搜索始终恢复分类树。");
 			FixHandbookSearch = config.Bind("1. 通用", "手册与预设配装 搜索修复", true, "修复手册和预设配装分类搜索的最小长度、防抖时间与拼音匹配。");
 #if !SPT_3_11
 			FixStashSearch = config.Bind("1. 通用", "仓库搜索优化", true, "为仓库物品选择窗口加入输入防抖、名称缓存与拼音搜索。");

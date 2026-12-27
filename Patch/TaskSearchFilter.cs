@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using static SearchBarExtended.Patch.SearchHighlight;
-using System.Text;
 using EFT;
 using EFT.Quests;
 using EFT.UI;
@@ -129,13 +128,11 @@ namespace SearchBarExtended.Patch
 		private static readonly Dictionary<QuestsListView, ListenerRegistration> _listeners = new Dictionary<QuestsListView, ListenerRegistration>();
 		private static readonly Dictionary<string, QuestSearchData> _questCache = new Dictionary<string, QuestSearchData>();
 		private static readonly Dictionary<GameQuest, CachedQuestMatch> _matchCache = new Dictionary<GameQuest, CachedQuestMatch>();
-		private static readonly Dictionary<QuestListItem, string> _titleOriginals = new Dictionary<QuestListItem, string>();
+		private static readonly SearchMarks TitleMarks = new SearchMarks();
 		private static readonly Dictionary<QuestListItem, int> _listOrderOriginals = new Dictionary<QuestListItem, int>();
-		private static readonly Dictionary<TMP_Text, string> _textOriginals = new Dictionary<TMP_Text, string>();
-		private static readonly Dictionary<TMP_Text, bool> _richTextOriginals = new Dictionary<TMP_Text, bool>();
+		private static readonly SearchMarks DetailMarks = new SearchMarks();
 		private static readonly Dictionary<QuestView, string> _questViewIds = new Dictionary<QuestView, string>();
 		private static readonly Dictionary<QuestView, EQuestStatus> _questViewStatuses = new Dictionary<QuestView, EQuestStatus>();
-		private static readonly HashSet<TMP_Text> _ignoreTextChanged = new HashSet<TMP_Text>();
 #if SPT_5_0_IL2CPP
 		private sealed class TieredSearchState
 		{
@@ -315,13 +312,11 @@ namespace SearchBarExtended.Patch
 			_listeners.Clear();
 			_questCache.Clear();
 			_matchCache.Clear();
-			_titleOriginals.Clear();
+			TitleMarks.Clear();
 			_listOrderOriginals.Clear();
-			_textOriginals.Clear();
-			_richTextOriginals.Clear();
+			DetailMarks.Clear();
 			_questViewIds.Clear();
 			_questViewStatuses.Clear();
-			_ignoreTextChanged.Clear();
 			_lastActiveListView = null;
 			_searchHistory = string.Empty;
 		}
@@ -382,7 +377,7 @@ namespace SearchBarExtended.Patch
 			string filter = GetFilter(view);
 			if (string.IsNullOrEmpty(filter))
 			{
-				if (_titleOriginals.Count > 0)
+				if (TitleMarks.Count > 0)
 					foreach (var item in display.GetComponentsInChildren<QuestListItem>(true)) ClearListTitleHighlight(item);
 				return;
 			}
@@ -764,8 +759,8 @@ namespace SearchBarExtended.Patch
 			QuestSearchData data = GetSearchData(quest);
 			QuestMatchType result = QuestMatchType.None;
 			if (Settings.IsSearchTaskTitleEnabled && Contains(data.Title, query)) result = QuestMatchType.Title;
-			else if (Settings.IsSearchTaskObjectivesEnabled && Contains(data.Objectives, query)) result = QuestMatchType.Objectives;
-			else if (Settings.IsSearchTaskLocationEnabled && Contains(data.Location, query)) result = QuestMatchType.Location;
+			else if (Settings.IsSearchTaskObjectivesEnabled && PinyinSearch.MatchesAny(data.Objectives, query)) result = QuestMatchType.Objectives;
+			else if (Settings.IsSearchTaskLocationEnabled && PinyinSearch.MatchesAny(data.Locations, query)) result = QuestMatchType.Location;
 			else if (Settings.IsSearchTaskDescriptionEnabled && Contains(data.Description, query)) result = QuestMatchType.Description;
 			_matchCache[quest] = new CachedQuestMatch(query, quest.QuestStatus, result);
 			return result;
@@ -789,20 +784,20 @@ namespace SearchBarExtended.Patch
 			{
 				Title = quest.Template != null ? StripTags(quest.Template.Name) : string.Empty,
 				Description = quest.Template != null ? StripTags(quest.Template.Description) : string.Empty,
-				Objectives = Settings.IsSearchTaskObjectivesEnabled ? ExtractObjectivesText(quest) : string.Empty,
-				Location = Settings.IsSearchTaskLocationEnabled ? ExtractLocationText(quest) : string.Empty,
+				Objectives = Settings.IsSearchTaskObjectivesEnabled ? ExtractObjectives(quest) : null,
+				Locations = Settings.IsSearchTaskLocationEnabled ? ExtractLocations(quest) : null,
 				Status = quest.QuestStatus
 			};
 			_questCache[id] = data;
 			return data;
 		}
 
-		internal static string ExtractObjectivesText(GameQuest quest, bool characterPage = false)
+		internal static string[] ExtractObjectives(GameQuest quest, bool characterPage = false)
 		{
 			if (quest == null || quest.Template == null ||
 				((characterPage || !Settings.IsSearchUnacceptedObjectivesEnabled) && !IsQuestAccepted(quest)))
 			{
-				return string.Empty;
+				return Array.Empty<string>();
 			}
 
 			IEnumerable<Condition> conditions = null;
@@ -823,28 +818,29 @@ namespace SearchBarExtended.Patch
 				}
 			}
 
-			StringBuilder builder = new StringBuilder();
+			var objectives = new List<string>();
 			HashSet<Condition> visited = new HashSet<Condition>();
 			int count = 0;
 			if (conditions != null)
 			{
 				foreach (Condition condition in conditions)
 				{
-					AppendConditionTree(builder, condition, visited, ref count);
+					AppendConditionTree(objectives, condition, visited, ref count);
 					if (count >= MaxConditionCount) break;
 				}
 			}
-			return builder.ToString();
+			return objectives.ToArray();
 		}
 
-		private static void AppendConditionTree(StringBuilder builder, Condition condition, HashSet<Condition> visited, ref int count)
+		private static void AppendConditionTree(List<string> objectives, Condition condition, HashSet<Condition> visited, ref int count)
 		{
 			if (condition == null || count >= MaxConditionCount || !visited.Add(condition))
 			{
 				return;
 			}
 			count++;
-			Append(builder, StripTags(condition.FormattedDescription));
+			string text = StripTags(condition.FormattedDescription);
+			if (!string.IsNullOrWhiteSpace(text)) objectives.Add(text);
 
 #if SPT_5_0_IL2CPP
 			var children = condition.ChildConditions;
@@ -857,21 +853,19 @@ namespace SearchBarExtended.Patch
 			}
 			foreach (object child in children)
 			{
-				AppendConditionTree(builder, child as Condition, visited, ref count);
+				AppendConditionTree(objectives, child as Condition, visited, ref count);
 				if (count >= MaxConditionCount) break;
 			}
 		}
 
-		private static string ExtractLocationText(GameQuest quest)
+		private static string[] ExtractLocations(GameQuest quest)
 		{
-			if (quest == null || quest.Template == null || string.IsNullOrEmpty(quest.Template.LocationId))
-			{
-				return string.Empty;
-			}
-
-			string id = quest.Template.LocationId;
-			string localized = (id + " Name").Localized(null);
-			return string.IsNullOrEmpty(localized) ? id : localized + " " + id;
+			string id = quest?.Template?.LocationId;
+			if (string.IsNullOrEmpty(id)) return null;
+			string key = id + " Name";
+			string localized = key.Localized(null);
+			return string.IsNullOrEmpty(localized) || localized == key || localized == id
+				? new[] { id } : new[] { localized, id };
 		}
 
 		private static bool IsQuestAccepted(GameQuest quest)
@@ -900,66 +894,20 @@ namespace SearchBarExtended.Patch
 			return GetFilter(_lastActiveListView);
 		}
 
-		private static void ApplyListTitleHighlight(QuestListItem item, string query)
-		{
-			TMP_Text title = _titleField != null ? _titleField.GetValue(item) as TMP_Text : null;
-			if (title == null)
-			{
-				return;
-			}
-			string original;
-			if (!_titleOriginals.TryGetValue(item, out original) || !ContainsMarkTag(title.text))
-			{
-				original = title.text;
-				_titleOriginals[item] = original;
-			}
-			SetTextSafely(title, MarkMatchPreservingTags(original, query));
-		}
+		private static TMP_Text TitleLabel(QuestListItem item) =>
+			item != null ? _titleField?.GetValue(item) as TMP_Text : null;
 
-		private static void ClearListTitleHighlight(QuestListItem item)
-		{
-			if (item == null) return;
-			string original;
-			TMP_Text title = _titleField != null ? _titleField.GetValue(item) as TMP_Text : null;
-			if (title != null && _titleOriginals.TryGetValue(item, out original))
-			{
-				if (ContainsMarkTag(title.text)) SetTextSafely(title, original);
-				_titleOriginals.Remove(item);
-			}
-		}
+		private static void ApplyListTitleHighlight(QuestListItem item, string query) =>
+			TitleMarks.Apply(TitleLabel(item), query);
+
+		private static void ClearListTitleHighlight(QuestListItem item) => TitleMarks.Clear(TitleLabel(item));
 
 		private static void ApplyQuestViewHighlight(QuestView view, string query)
 		{
-			TMP_Text[] texts = view.GetComponentsInChildren<TMP_Text>(true);
-			for (int i = 0; i < texts.Length; i++)
+			foreach (var text in view.GetComponentsInChildren<TMP_Text>(true))
 			{
-				TMP_Text text = texts[i];
-				QuestTextKind kind = GetTextKind(text);
-				if (kind == QuestTextKind.None)
-				{
-					continue;
-				}
-				string original;
-				if (!_textOriginals.TryGetValue(text, out original))
-				{
-					original = text.text;
-					_textOriginals[text] = original;
-					_richTextOriginals[text] = text.richText;
-				}
-				else if (!ContainsMarkTag(text.text))
-				{
-					original = text.text;
-					_textOriginals[text] = original;
-				}
-				if (IsHighlightEnabled(kind) && Contains(StripTags(original), query))
-				{
-					text.richText = true;
-					SetTextSafely(text, MarkMatchPreservingTags(original, query));
-				}
-				else
-				{
-					RestoreText(text);
-				}
+				var kind = GetTextKind(text);
+				if (kind != QuestTextKind.None) DetailMarks.Apply(text, query, IsHighlightEnabled(kind));
 			}
 		}
 
@@ -1006,24 +954,7 @@ namespace SearchBarExtended.Patch
 			TMP_Text[] texts = view.GetComponentsInChildren<TMP_Text>(true);
 			for (int i = 0; i < texts.Length; i++)
 			{
-				RestoreText(texts[i]);
-			}
-		}
-
-		private static void RestoreText(TMP_Text text)
-		{
-			if (text == null) return;
-			string original;
-			if (_textOriginals.TryGetValue(text, out original))
-			{
-				if (ContainsMarkTag(text.text)) SetTextSafely(text, original);
-				_textOriginals.Remove(text);
-			}
-			bool richText;
-			if (_richTextOriginals.TryGetValue(text, out richText))
-			{
-				text.richText = richText;
-				_richTextOriginals.Remove(text);
+				DetailMarks.Clear(texts[i]);
 			}
 		}
 
@@ -1038,49 +969,11 @@ namespace SearchBarExtended.Patch
 		{
 			if (_lastActiveListView == null || string.IsNullOrEmpty(GetFilter(_lastActiveListView))) return;
 			TMP_Text text = RuntimeCompat.As<TMP_Text>(changedObject);
-			if (text == null || _ignoreTextChanged.Contains(text)) return;
+			if (text == null || DetailMarks.IsWriting(text) || TitleMarks.IsWriting(text)) return;
 			QuestTextKind kind = GetTextKind(text);
 			if (kind == QuestTextKind.None) return;
-
-			QuestView view = text.GetComponentInParent<QuestView>(true);
-			string filter = Settings.IsTaskSearchBarEnabled ? GetActiveFilter(view) : string.Empty;
-			string original;
-			if (!_textOriginals.TryGetValue(text, out original))
-			{
-				if (ContainsMarkTag(text.text)) return;
-				original = text.text;
-				_textOriginals[text] = original;
-				_richTextOriginals[text] = text.richText;
-			}
-			else if (!ContainsMarkTag(text.text))
-			{
-				original = text.text;
-				_textOriginals[text] = original;
-				if (!_richTextOriginals.ContainsKey(text)) _richTextOriginals[text] = text.richText;
-			}
-			if (!string.IsNullOrEmpty(filter) && IsHighlightEnabled(kind) && Contains(StripTags(original), filter))
-			{
-				text.richText = true;
-				SetTextSafely(text, MarkMatchPreservingTags(original, filter));
-			}
-			else
-			{
-				RestoreText(text);
-			}
-		}
-
-		private static void SetTextSafely(TMP_Text text, string value)
-		{
-			if (text == null || text.text == value) return;
-			_ignoreTextChanged.Add(text);
-			try
-			{
-				text.text = value;
-			}
-			finally
-			{
-				_ignoreTextChanged.Remove(text);
-			}
+			var view = text.GetComponentInParent<QuestView>(true);
+			DetailMarks.Apply(text, GetActiveFilter(view), Settings.IsTaskSearchBarEnabled && IsHighlightEnabled(kind));
 		}
 
 		private static void ResetQuestViewCacheIfNeeded(QuestView view)
@@ -1099,8 +992,7 @@ namespace SearchBarExtended.Patch
 			TMP_Text[] texts = view.GetComponentsInChildren<TMP_Text>(true);
 			for (int i = 0; i < texts.Length; i++)
 			{
-				_textOriginals.Remove(texts[i]);
-				_richTextOriginals.Remove(texts[i]);
+				DetailMarks.Clear(texts[i]);
 			}
 		}
 
@@ -1109,7 +1001,7 @@ namespace SearchBarExtended.Patch
 			QuestListItem[] items = GetListItems(listView);
 			for (int i = 0; i < items.Length; i++)
 			{
-				_titleOriginals.Remove(items[i]);
+				ClearListTitleHighlight(items[i]);
 				_listOrderOriginals.Remove(items[i]);
 			}
 			QuestView view = _questViewField != null ? _questViewField.GetValue(listView) as QuestView : null;
@@ -1129,10 +1021,9 @@ namespace SearchBarExtended.Patch
 			RemoveDestroyedKeys(_filters);
 			RemoveDestroyedKeys(_versions);
 			RemoveDestroyedKeys(_listeners);
-			RemoveDestroyedKeys(_titleOriginals);
+			TitleMarks.Prune();
 			RemoveDestroyedKeys(_listOrderOriginals);
-			RemoveDestroyedKeys(_textOriginals);
-			RemoveDestroyedKeys(_richTextOriginals);
+			DetailMarks.Prune();
 			RemoveDestroyedKeys(_questViewIds);
 			RemoveDestroyedKeys(_questViewStatuses);
 		}
@@ -1169,13 +1060,6 @@ namespace SearchBarExtended.Patch
 			return null;
 		}
 
-		private static void Append(StringBuilder builder, string value)
-		{
-			if (string.IsNullOrWhiteSpace(value)) return;
-			builder.Append(value);
-			builder.Append(' ');
-		}
-
 		private static void LogError(string context, Exception exception)
 		{
 			SearchBarExtendedPlugin.LogError(context + ": " + exception);
@@ -1196,8 +1080,8 @@ namespace SearchBarExtended.Patch
 		private struct QuestSearchData
 		{
 			internal string Title;
-			internal string Objectives;
-			internal string Location;
+			internal string[] Objectives;
+			internal string[] Locations;
 			internal string Description;
 			internal EQuestStatus Status;
 		}
