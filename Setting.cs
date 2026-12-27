@@ -55,12 +55,17 @@ namespace SearchBarExtended
 		internal static bool IsSearchTaskObjectivesEnabled => IsModEnabled && (SearchTaskObjectives == null || SearchTaskObjectives.Value);
 		internal static bool IsSearchTaskLocationEnabled => IsModEnabled && (SearchTaskLocation == null || SearchTaskLocation.Value);
 		internal static bool IsSearchUnacceptedObjectivesEnabled => IsSearchTaskObjectivesEnabled && (SearchUnacceptedObjectives == null || SearchUnacceptedObjectives.Value);
-		internal static bool IsKeepTaskSearchHistoryOnFocus => IsModEnabled && (KeepTaskSearchHistoryOnFocus == null || KeepTaskSearchHistoryOnFocus.Value);
-		internal static bool IsKeepFleaSearchHistoryEnabled => IsModEnabled && (KeepFleaSearchHistory == null || KeepFleaSearchHistory.Value);
-		internal static bool IsKeepHandbookSearchHistoryEnabled => IsModEnabled && (KeepHandbookSearchHistory == null || KeepHandbookSearchHistory.Value);
-		internal static bool IsKeepBuildsSearchHistoryEnabled => IsModEnabled && (KeepBuildsSearchHistory == null || KeepBuildsSearchHistory.Value);
+		private static bool RememberSearch => IsModEnabled
+#if SPT_5_0_IL2CPP
+			&& GlobalHistory?.Value != false
+#endif
+			;
+		internal static bool IsKeepTaskSearchHistoryOnFocus => RememberSearch && (KeepTaskSearchHistoryOnFocus == null || KeepTaskSearchHistoryOnFocus.Value);
+		internal static bool IsKeepFleaSearchHistoryEnabled => RememberSearch && (KeepFleaSearchHistory == null || KeepFleaSearchHistory.Value);
+		internal static bool IsKeepHandbookSearchHistoryEnabled => RememberSearch && (KeepHandbookSearchHistory == null || KeepHandbookSearchHistory.Value);
+		internal static bool IsKeepBuildsSearchHistoryEnabled => RememberSearch && (KeepBuildsSearchHistory == null || KeepBuildsSearchHistory.Value);
 #if !SPT_3_11
-		internal static bool IsKeepStashSearchHistoryEnabled => IsModEnabled && (KeepStashSearchHistory == null || KeepStashSearchHistory.Value);
+		internal static bool IsKeepStashSearchHistoryEnabled => RememberSearch && (KeepStashSearchHistory == null || KeepStashSearchHistory.Value);
 #endif
 		internal static Color HighlightColorValue => HighlightColor != null ? HighlightColor.Value : DefaultHighlightColor;
 		internal static int FleaSearchLatinMinLengthValue => ClampMinLength(FleaSearchLatinMinLength != null ? FleaSearchLatinMinLength.Value : 2);
@@ -83,7 +88,7 @@ namespace SearchBarExtended
 
 #if SPT_5_0_IL2CPP
 		internal static LocalizedConfig Localized;
-		internal static bool ExtendedHighlightEnabled => IsModEnabled && (LanguageText.Code == "ch"
+		internal static bool ExtendedHighlightEnabled => HighlightEnabled && (LanguageText.Code == "ch"
 			? EnablePinyinResultHighlight?.Value != false : Localized?.ExtendedHighlight?.Value != false);
 #endif
 

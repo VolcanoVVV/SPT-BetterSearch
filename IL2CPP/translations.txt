@@ -1,4 +1,4 @@
-火山家的搜索栏修复&拓展|Volcano's Search Bar Fixes & Extensions|Volcano — исправления и расширения поиска|Volcanoの検索バー修正・拡張|Volcano 검색창 수정 및 확장
+火山家的搜索增强|Volcano's Better Search|Volcano's Better Search · Улучшенный поиск|Volcano's Better Search · 検索強化|Volcano's Better Search · 검색 강화
 1. 通用|1. General|1. Общие|1. 全般|1. 일반
 2. 跳蚤市场|2. Flea market|2. Барахолка|2. フリーマーケット|2. 플리마켓
 3. 手册与预设配装|3. Handbook and presets|3. Справочник и сборки|3. ハンドブックとプリセット|3. 도감 및 프리셋
@@ -62,3 +62,62 @@ Kanji|Kanji readings~Use the offline IPADIC reading table.|Чтения канд
 Choseong|Initial consonants~Use Korean initial consonants.|Начальные согласные~Искать по начальным согласным.|初声検索~ハングルの初声で検索します。|초성 검색~ㅂㅌ로 볼트를 찾습니다.
 Jamo|Jamo input~Match partially typed Korean syllables.|Ввод чамо~Искать по частично введённым слогам.|字母で検索~入力途中のハングルを検索します。|자모 검색~입력 중인 자모나 완성되지 않은 음절도 검색합니다.
 Spaces|Ignore spaces~Match Korean words across spaces.|Без пробелов~Игнорировать пробелы в корейском тексте.|空白を無視~韓国語の分かち書きを無視します。|띄어쓰기 무시~검색어와 대상의 공백을 무시합니다.
+11. 商人商品搜索范围|11. Trader item search fields|11. Поля поиска товаров|11. トレーダーの商品検索対象|11. 상인 상품 검색 범위
+商品全名|Full name~Search the localized item name. Matching any selected field is enough.|Полное название~Искать полное название предмета. Достаточно совпадения в одном выбранном поле.|正式名称~アイテムの正式名称を検索します。選択した項目のどれかが一致すると表示されます。|정식 명칭~아이템의 전체 이름을 검색합니다. 선택한 항목 중 하나만 일치해도 표시됩니다.
+商品短名|Short name~Search the short label shown on the item icon.|Краткое название~Искать подпись на значке предмета.|略称~アイコンに表示される略称を検索します。|약칭~아이템 아이콘에 표시되는 약칭을 검색합니다.
+商品描述|Description~Search the description in the inspection window.|Описание~Искать текст описания в окне осмотра.|説明文~詳細画面のアイテム説明を検索します。|설명~아이템 상세 화면의 설명을 검색합니다.
+属性与数值|Stats and values~Search attribute names and values such as penetration, muzzle velocity, weight or use time.|Характеристики и значения~Искать по названиям и значениям характеристик, включая пробитие, скорость пули, вес и время использования.|性能と数値~貫通力、弾速、重量、使用時間などの項目名と数値を検索します。|속성 및 수치~관통력, 탄속, 무게, 사용 시간 등 속성 이름과 수치를 검색합니다.
+使用功效|Effects~Search medical, food, drink and stimulant effects and values, including bleeding, hydration and energy recovery.|Эффекты~Искать эффекты и значения лекарств, еды, напитков и стимуляторов, включая кровотечение и восстановление энергии.|使用効果~医薬品、飲食物、注射器の効果と数値を検索します。出血、水分、エネルギー回復などに対応します。|사용 효과~출혈, 수분, 에너지 회복 등 의약품, 음식, 음료 및 주사기의 효과와 수치를 검색합니다.
+9. 更多界面|9. More screens|9. Другие экраны|9. その他の画面|9. 기타 화면
+技能搜索|Skill search~Search names, current levels and visible effects. Enter 40 for the exact level or 40% for an effect.|Поиск навыков~Поиск по названию, текущему уровню и видимым эффектам. Введите 40 для точного уровня или 40% для эффекта.|スキル検索~スキル名、現在のレベル、表示中の効果を検索します。40 はレベルの完全一致、40% は効果の数値を検索します。|스킬 검색~스킬 이름, 현재 레벨과 표시된 효과를 검색합니다. 40은 정확한 레벨을, 40%는 효과 수치를 찾습니다.
+搜索技能说明与升级方式|Include skill descriptions and leveling tips~Also search descriptions and leveling tips. Only matching text is highlighted.|Искать в описании навыка и способах прокачки~Включить в поиск описание и способы прокачки. Подсвечивается только совпавший текст.|スキルの説明とレベルアップ方法も検索~説明とレベルアップ方法を検索対象に加えます。一致した文字だけを強調します。|스킬 설명 및 레벨 상승 방법 포함~설명과 레벨 상승 방법도 검색합니다. 일치하는 텍스트만 강조합니다.
+头部搜索|Head search~Filter heads by name on the customization screen.|Поиск голов~Фильтровать варианты головы по названию в меню настройки внешности.|頭部検索~カスタマイズ画面で頭部を名前で絞り込みます。|머리 검색~커스터마이징 화면에서 머리 이름으로 필터링합니다.
+已有服装搜索|Owned clothing search~Search owned tops and bottoms separately in the overview selectors.|Поиск в гардеробе~Искать имеющийся верх и низ отдельно в списках на экране обзора.|所有衣装の検索~概要画面で所有している上着とズボンを別々に検索します。|보유 의상 검색~개요 화면에서 보유한 상의와 하의를 각각 검색합니다.
+商人名称仅匹配原文|Literal trader names only~Match consecutive text in selected item fields and clothing names, ignoring case. Disable phonetic and other extended matches for these two searches.|Только текст названий у торговцев~Искать непрерывный фрагмент в выбранных полях товара или названии одежды без учёта регистра. Отключает расширенный поиск в этих списках.|トレーダーの名称を原文で検索~選択した商品情報と衣装名に連続して含まれる文字を、大文字と小文字を区別せずに検索します。読みなどの拡張検索は無効になります。|상인 상품명 원문만 검색~선택한 상품 정보와 의상 이름에서 연속된 문자열만 대소문자 구분 없이 찾습니다. 이 검색에서는 초성 등 확장 검색을 사용하지 않습니다.
+商人商品搜索|Trader item search~Select one or more item fields below. No fields means no matches. Category and loyalty filters still apply.|Поиск товаров у торговца~Выберите хотя бы одно поле ниже. Фильтры категории и лояльности сохраняются.|トレーダーの商品検索~下の検索対象を1つ以上選択してください。カテゴリと信頼度の絞り込みは維持されます。|상인 상품 검색~아래 검색 범위를 하나 이상 선택하세요. 분류 및 충성도 필터는 유지됩니다.
+会话名称搜索|Chat name search~Filter conversations by name in the selected channel.|Поиск чатов~Искать беседы по названию в выбранном канале.|チャット名検索~現在のチャンネルで会話名を検索します。|대화 이름 검색~현재 채널에서 대화 이름으로 필터링합니다.
+消息正文搜索|Message search~Search loaded messages in the current conversation.|Поиск сообщений~Искать по загруженным сообщениям текущего чата.|メッセージ検索~現在の会話で読み込み済みのメッセージを検索します。|메시지 검색~현재 대화에서 불러온 메시지를 검색합니다.
+商人服装搜索|Trader clothing search~Search tops and bottoms separately by name in clothing services.|Поиск одежды у торговца~В услугах торговца искать верх и низ отдельно по названию.|トレーダーの衣装検索~衣装サービスで上着とズボンを名前から別々に検索します。|상인 의상 검색~의상 서비스에서 이름으로 상의와 하의를 각각 검색합니다.
+新界面结果高亮|Highlight other screens~Use the shared color for matching text on additional screens.|Подсветка на других экранах~Использовать общий цвет для совпадений на других экранах.|その他の画面で強調表示~一致したテキストを共通の色で強調します。|기타 화면 결과 강조~다른 화면에서 일치하는 텍스트에 공통 강조 색상을 사용합니다.
+扩展包商店搜索|Expansion shop search~Search all categories of the local shop by name. Select a result to view details.|Поиск в магазине дополнений~Искать по названию во всех разделах локального магазина. Выберите товар для просмотра.|拡張ストア検索~ローカルストアの全カテゴリから商品名を検索し、選択すると詳細を開きます。|확장팩 상점 검색~로컬 상점의 모든 분류에서 이름을 검색합니다. 결과를 선택하면 상세 정보가 열립니다.
+通行证奖励搜索|Battle pass reward search~Search reward names across all pages. Use the arrows to move between matches.|Поиск наград боевого пропуска~Искать по названию на всех страницах. Стрелки переключают результаты.|バトルパス報酬検索~全ページの報酬名を検索します。矢印で候補を切り替えます。|배틀 패스 보상 검색~모든 페이지에서 보상 이름을 검색합니다. 화살표로 결과를 전환합니다.
+藏身处制造搜索|Hideout crafting search~Use enhanced matching for full and short product names in existing crafting search fields.|Поиск крафтов в убежище~Улучшить поиск по полному и краткому названию готового предмета во всех модулях.|隠れ家の製造検索~各設備の検索欄で完成品の正式名や略称に拡張検索を適用します。|은신처 제작 검색~각 시설의 기존 검색창에서 완성품 정식 명칭과 약칭에 향상된 검색을 적용합니다.
+搜索技能|Search skills|Поиск навыков|スキルを検索|스킬 검색
+搜索头部|Search heads|Поиск голов|頭部を検索|머리 검색
+搜索上衣|Tops|Верх|上着|상의
+搜索下装|Bottoms|Низ|ズボン|하의
+搜索商品|Search items|Поиск товаров|商品を検索|상품 검색
+搜索会话|Search chats|Поиск чатов|チャットを検索|대화 검색
+搜索历史消息|Search messages|Поиск сообщений|履歴を検索|메시지 검색
+搜索在售商品|Search all products|Поиск всех товаров|全商品を検索|모든 상품 검색
+搜索奖励|Rewards|Награды|報酬|보상
+声音搜索|Voice search~Search voice names and keep the menu open while typing.|Поиск голоса~Искать по имени голоса, не закрывая список при вводе.|ボイス検索~入力中も一覧を開いたままボイス名を検索します。|음성 검색~입력 중 목록을 열어 둔 채 음성 이름을 검색합니다.
+搜索声音|Search voices|Поиск голоса|ボイスを検索|음성 검색
+原生列表搜索增强|Enhanced list search~Extend equipment, loadout and magazine presets, weapon mastery, notes and group search.|Поиск в списках игры~Расширить поиск снаряжения, комплектов, пресетов магазинов, владения оружием, заметок и игроков в группе.|ゲーム内リストの拡張検索~装備選択、装備・マガジンのプリセット、武器熟練度、メモ、グループの検索を拡張します。|게임 목록 검색 강화~장비 선택, 장비 및 탄창 프리셋, 무기 숙련도, 메모와 그룹 검색을 개선합니다.
+10. 搜索框高度|10. Search bar heights|10. Высота полей поиска|10. 検索欄の高さ|10. 검색창 높이
+按界面单位调整搜索框高度，字体随高度缩放。|Height in UI units. Text scales with the field.|Высота в единицах интерфейса. Размер текста меняется вместе с высотой.|UI単位で高さを調整します。文字サイズも連動します。|UI 단위로 높이를 조절합니다. 글자 크기도 함께 바뀝니다.
+01. 基础与语言|01. General and language|01. Основные настройки и язык|01. 基本と言語|01. 기본 및 언어
+02. 市场、手册与仓库|02. Market, handbook and stash|02. Барахолка, справочник и схрон|02. フリマ・ハンドブック・スタッシュ|02. 플리마켓, 도감 및 보관함
+03. 商人商品与服装|03. Trader items and clothing|03. Товары и одежда торговцев|03. トレーダーの商品と衣装|03. 상인 상품 및 의상
+04. 任务与剧情|04. Quests and story|04. Задания и сюжет|04. タスクとストーリー|04. 임무 및 스토리
+05. 成就与角色|05. Achievements and character|05. Достижения и персонаж|05. 実績とキャラクター|05. 업적 및 캐릭터
+06. 消息与其他界面|06. Messages and other screens|06. Сообщения и другие экраны|06. メッセージとその他の画面|06. 메시지 및 기타 화면
+07. 记住上次输入|07. Remember last query|07. Сохранение последнего запроса|07. 前回の入力を保持|07. 마지막 검색어 기억
+08. 搜索框高度|08. Search bar heights|08. Высота строк поиска|08. 検索欄の高さ|08. 검색창 높이
+全局搜索结果高亮|Highlight search results~Toggle all highlights added by this mod without changing individual settings.|Подсветка результатов~Включить подсветку мода без изменения настроек отдельных экранов.|検索結果の強調表示~個別設定を保持したまま、このMODによる強調表示を切り替えます。|검색 결과 강조~개별 설정을 유지하면서 모드의 모든 강조 표시를 켜거나 끕니다.
+全局高亮颜色|Shared highlight color|Общий цвет подсветки|共通の強調色|공통 강조 색상
+记住上次输入|Remember last query~Restore queries during this session. Turning this off clears stored text but keeps per-screen settings.|Запоминать последний запрос~Отключение очищает запросы текущего сеанса, сохраняя настройки экранов.|前回の入力を保持~オフにすると今回のプレイ中の入力履歴のみ消去し、画面別の設定は保持します。|마지막 검색어 기억~끄면 현재 세션의 검색어를 지우고 화면별 설정은 유지합니다.
+搜索框整体缩放（%）|Search bar scale (%)~Scale custom fields and text within each screen’s limits. 100% uses individual heights.|Масштаб строк поиска (%)~Масштаб полей и текста в пределах каждого экрана. 100% сохраняет заданную высоту.|検索欄の倍率（%）~画面ごとの範囲内で検索欄と文字を拡大・縮小します。100% で個別の高さになります。|검색창 배율 (%)~화면별 범위 안에서 검색창과 글자를 조절합니다. 100%는 개별 높이를 사용합니다.
+跳蚤市场|Flea market|Барахолка|フリマ|플리마켓
+手册与配装|Handbook and presets|Справочник и сборки|ハンドブックとプリセット|도감 및 프리셋
+手册|Handbook|Справочник|ハンドブック|도감
+预设配装|Presets|Сборки|プリセット|프리셋
+仓库|Stash|Схрон|スタッシュ|보관함
+商人任务|Trader quests|Задания торговцев|トレーダータスク|상인 임무
+角色任务|Character tasks|Задания персонажа|キャラクタータスク|캐릭터 임무
+剧情|Story|Сюжет|ストーリー|스토리
+成就|Achievements|Достижения|実績|업적
+高度|Height|Высота|高さ|높이
+商人任务搜索栏|Trader quest search bar|Поиск заданий торговцев|トレーダータスクの検索欄|상인 임무 검색창
+商品与商人服装仅匹配原文|Literal item and clothing search|Только точный текст товаров и одежды|商品・衣装の原文のみ検索|상품 및 의상 원문만 검색
+未选择商品搜索范围|No item fields selected|Не выбраны поля поиска|検索対象未選択|상품 검색 범위 미선택

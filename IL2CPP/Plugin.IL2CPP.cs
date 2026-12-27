@@ -17,7 +17,6 @@ namespace SearchBarExtended
 			_runtimeHost = AddComponent<CoroutineHost>();
 			Il2CppConfigConverters.Register();
 			ClassInjector.RegisterTypeInIl2Cpp<QuestSearchBarBuilder.SearchSpinner>();
-			ClassInjector.RegisterTypeInIl2Cpp<QuestSearchBarBuilder.SearchCursor>();
 			Initialize();
 		}
 

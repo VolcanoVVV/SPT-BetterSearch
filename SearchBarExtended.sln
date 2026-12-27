@@ -3,9 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.36301.6 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SearchBarExtended", "SearchBarExtended.csproj", "{1D773DD0-218F-4BFB-AF40-D45924B24AC4}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BetterSearch", "SearchBarExtended.csproj", "{1D773DD0-218F-4BFB-AF40-D45924B24AC4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SearchBarExtended.IL2CPP", "IL2CPP\SearchBarExtended.IL2CPP.csproj", "{8D1711B7-55F2-4D5D-8983-60120EBE6A4D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BetterSearch.IL2CPP", "IL2CPP\SearchBarExtended.IL2CPP.csproj", "{8D1711B7-55F2-4D5D-8983-60120EBE6A4D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

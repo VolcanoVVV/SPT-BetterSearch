@@ -49,11 +49,16 @@ namespace SearchBarExtended.Patch
 		private const string PlaceholderText = "搜索任务";
 #endif
 
+#if SPT_5_0_IL2CPP
+		private static float SearchBarHeight => Settings.Height("搜索任务");
+		private static float SearchBarFontSize => SearchBarHeight * 0.47f;
+#else
 		private const float SearchBarHeight = 60f;
+		private const float SearchBarFontSize = 28f;
+#endif
 		private const float SearchBarSpacing = 0f;
 		private const float SearchBarPaddingX = 12f;
 		private const float SearchBarPaddingY = 4f;
-		private const float SearchBarFontSize = 28f;
 		private const float SearchIconSize = 24f;
 		private const float SearchIconPadding = 14f;
 		private const float SearchCursorWidth = 2f;
@@ -110,7 +115,14 @@ namespace SearchBarExtended.Patch
 			Toggle locked = _toggleShowLocked != null ? _toggleShowLocked.GetValue(view) as Toggle : null;
 			Toggle styleSource = completed != null ? completed : locked;
 
+#if SPT_5_0_IL2CPP
+			// TMP creates its native caret on enable. Bind the viewport and text first.
+			GameObject root = RuntimeCompat.CreateGameObject(SearchBarName, typeof(RectTransform), typeof(LayoutElement), typeof(Image));
+			root.SetActive(false);
+			root.AddComponent<TMP_InputField>();
+#else
 			GameObject root = RuntimeCompat.CreateGameObject(SearchBarName, typeof(RectTransform), typeof(LayoutElement), typeof(Image), typeof(TMP_InputField));
+#endif
 			root.transform.SetParent(parent, false);
 			if (list != null)
 			{
@@ -156,12 +168,21 @@ namespace SearchBarExtended.Patch
 			input.textComponent = text;
 			input.placeholder = placeholder;
 
+#if SPT_5_0_IL2CPP
+			input.richText = false;
+			input.customCaretColor = true;
+			input.caretColor = text.color;
+			input.caretWidth = (int)SearchCursorWidth;
+			root.SetActive(true);
+#endif
 			ConfigurePlaceholderBehavior(input, placeholder);
 			SearchIndicator indicator = CreateSearchIndicator(root.transform, stashField);
 			if (indicator != null)
 			{
+#if !SPT_5_0_IL2CPP
 				GameObject cursor = CreateSearchCursor(text, input);
 				indicator.AttachCursor(cursor);
+#endif
 				RegisterIndicator(view, indicator);
 			}
 			AdjustListLayout(listRect, rootRect);
@@ -259,7 +280,9 @@ namespace SearchBarExtended.Patch
 			input.onSelect.AddListener(RuntimeCompat.CreateUnityAction<string>(_ =>
 			{
 				placeholder.text = string.Empty;
+#if !SPT_5_0_IL2CPP
 				input.ActivateInputField();
+#endif
 			}));
 			input.onDeselect.AddListener(RuntimeCompat.CreateUnityAction<string>(_ =>
 			{
@@ -293,6 +316,12 @@ namespace SearchBarExtended.Patch
 			}
 			barRect.gameObject.SetActive(true);
 			ApplyFixedHeight(barRect, SearchBarHeight);
+#if SPT_5_0_IL2CPP
+			var layout = barRect.GetComponent<LayoutElement>();
+			layout.minHeight = layout.preferredHeight = SearchBarHeight;
+			foreach (var text in barRect.GetComponentsInChildren<TMP_Text>(true))
+				text.fontSize = SearchBarFontSize;
+#endif
 			PositionBetweenFiltersAndList(filtersRect, listRect, barRect, SearchBarHeight, SearchBarSpacing);
 			AdjustListLayout(listRect, barRect);
 			EnsureIndicator(view, barRect);
@@ -307,14 +336,18 @@ namespace SearchBarExtended.Patch
 			SearchIndicator indicator;
 			if (_indicators.TryGetValue(view, out indicator))
 			{
+#if !SPT_5_0_IL2CPP
 				EnsureCursorForIndicator(indicator, barRect);
+#endif
 				return;
 			}
 			TMP_InputField stashField = GetStashSearchField();
 			SearchIndicator created = CreateSearchIndicator(barRect, stashField);
 			if (created != null)
 			{
+#if !SPT_5_0_IL2CPP
 				EnsureCursorForIndicator(created, barRect);
+#endif
 				RegisterIndicator(view, created);
 			}
 		}

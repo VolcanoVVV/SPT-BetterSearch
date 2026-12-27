@@ -14,8 +14,8 @@ namespace SearchBarExtended
 	public sealed partial class SearchBarExtendedPlugin : BaseUnityPlugin
 	{
 		internal const string PluginGuid = "com.Volcano.searchbarextended";
-		internal const string PluginName = "火山家的搜索栏修复&拓展";
-		internal const string PluginVersion = "1.6.0";
+		internal const string PluginName = "火山家的搜索增强";
+		internal const string PluginVersion = "1.7.0";
 
 		internal static SearchBarExtendedPlugin Instance { get; private set; }
 
@@ -113,6 +113,33 @@ namespace SearchBarExtended
 				typeof(CharacterTaskLocationPatch),
 				typeof(CharacterTaskTargetsPatch),
 				typeof(CharacterTaskItemsPatch),
+				typeof(SkillsSearchPatch),
+				typeof(SkillRebindPatch),
+				typeof(SkillTooltipPatch),
+				typeof(FacesPatch),
+				typeof(VoiceMenuPatch),
+				typeof(WardrobePatch),
+				typeof(TraderSearchPatch),
+				typeof(TraderGridSearchPatch),
+				typeof(ClothingServicePatch),
+				typeof(ClothingFilterPatch),
+				typeof(ClothingRefreshPatch),
+				typeof(ContactSearchPatch),
+				typeof(ContactFilterPatch),
+				typeof(ContactPaintPatch),
+				typeof(HistorySearchPatch),
+				typeof(HistoryFilterPatch),
+				typeof(HistoryPaintPatch),
+				typeof(ShopSearchPatch),
+				typeof(PassSearchPatch),
+				typeof(ProductionSearchPatch),
+				typeof(EquipSearchPatch),
+				typeof(EquipmentSelectorPatch),
+				typeof(EquipmentPresetSearchPatch),
+				typeof(MagazineSearchPatch),
+				typeof(WeaponListSearchPatch),
+				typeof(WeaponGridSearchPatch),
+				typeof(PartySearchPatch),
 				typeof(StoryChaptersPatch),
 				typeof(StorySelectionPatch),
 				typeof(StoryHistoryPatch),
@@ -184,11 +211,23 @@ namespace SearchBarExtended
 		{
 			try
 			{
-				PinyinSearch.ClearCache();
 #if SPT_5_0_IL2CPP
 				var setting = args?.ChangedSetting;
-				bool rules = setting == null || setting.Definition.Section == LocalizedConfig.LanguageSection ||
-					setting == Settings.ModEnabled;
+				string section = setting?.Definition.Section;
+				bool scale = setting == Settings.BarScale;
+				if (scale || section == Settings.HeightSection)
+				{
+					string key = setting.Definition.Key;
+					PanelSearch.SettingsChanged(setting, false, false);
+					if (scale || key == "搜索剧情") StorySearch.Resize();
+					if (scale || key == "搜索成就") AchievementSearch.Resize();
+					if (scale || key == "搜索任务") QuestSearchFilterManager.Resize();
+					if (scale || key == Settings.ShopSearch.Definition.Key) ShopSearchPatch.SettingsChanged();
+					return;
+				}
+
+				bool rules = setting == null || setting == Settings.ModEnabled ||
+					(section == LocalizedConfig.LanguageSection && setting != Settings.Localized.ExtendedHighlight);
 				if (rules)
 				{
 					Settings.Localized.ApplyRules();
@@ -196,21 +235,39 @@ namespace SearchBarExtended
 				}
 				bool shared = rules || setting == Settings.EnablePinyinSearch ||
 					setting == Settings.EnablePinyinInitialSearch || setting == Settings.PinyinSearchMinimumLength;
-				bool highlighting = setting != null && (setting == Settings.HighlightColor ||
-					setting == Settings.EnablePinyinResultHighlight || setting == Settings.Localized.ExtendedHighlight);
-				if (shared || highlighting || setting?.Definition.Section == Settings.StorySection)
+				bool highlighting = setting == Settings.GlobalHighlight || setting == Settings.HighlightColor ||
+					setting == Settings.EnablePinyinResultHighlight || setting == Settings.Localized.ExtendedHighlight;
+				bool history = setting == Settings.GlobalHistory;
+				if (shared) PinyinSearch.ClearCache();
+				PanelSearch.SettingsChanged(setting, shared, highlighting);
+				if (shared || highlighting || setting == Settings.ExtraHighlight || setting == Settings.ShopSearch)
+					ShopSearchPatch.SettingsChanged();
+				if (shared || highlighting || section == Settings.StorySection)
 					StorySearch.OnSettingsChanged(highlighting || setting == Settings.StoryHighlight);
-				if (shared || highlighting || setting?.Definition.Section == Settings.AchievementsSection)
+				if (shared || highlighting || history || section == Settings.AchievementsSection)
 					AchievementSearch.OnSettingsChanged(highlighting || setting == Settings.AchievementHighlight);
-				if (shared || setting?.Definition.Section == Settings.CharacterTasksSection)
-					CharacterTaskSearch.Refresh();
-#endif
+				if (shared || section == Settings.CharacterTasksSection) CharacterTaskSearch.Refresh();
+				if (shared || setting == Settings.ProductionSearch) ProductionSearchPatch.Refresh();
+				if (shared || history || setting == Settings.FixStashSearch ||
+					section == Settings.KeepStashSearchHistory.Definition.Section)
+					StashSearchWindowSearchPatch.OnSettingsChanged();
+				if (shared || history || setting == Settings.KeepFleaSearchHistory ||
+					setting == Settings.KeepHandbookSearchHistory || setting == Settings.KeepBuildsSearchHistory)
+					CategorySearchHistoryManager.OnSettingsChanged();
+				if (shared || highlighting || setting == Settings.FixFleaSearch || setting == Settings.FixHandbookSearch)
+					CategorySearchHighlightManager.OnSettingsChanged();
+				if (shared || highlighting || history || setting == Settings.EnableTaskListSearchBar ||
+					section == Settings.SearchTaskTitle.Definition.Section)
+					QuestSearchFilterManager.OnSettingsChanged();
+#else
+				PinyinSearch.ClearCache();
 #if !SPT_3_11
 				StashSearchWindowSearchPatch.OnSettingsChanged();
 #endif
 				CategorySearchHistoryManager.OnSettingsChanged();
 				CategorySearchHighlightManager.OnSettingsChanged();
 				QuestSearchFilterManager.OnSettingsChanged();
+#endif
 			}
 			catch (Exception ex)
 			{
@@ -231,6 +288,8 @@ namespace SearchBarExtended
 			{
 				Config.SettingChanged -= OnSettingChanged;
 #if SPT_5_0_IL2CPP
+				ShopSearchPatch.Shutdown();
+				PanelSearch.Shutdown();
 				LanguageSearch.Configure(SearchRules.None);
 				EnglishNames.Shutdown();
 				StorySearch.Shutdown();

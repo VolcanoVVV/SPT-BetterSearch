@@ -15,6 +15,67 @@ void Check(bool ok, string name)
 }
 
 Check(PinyinSearch.Initialize(), "load pinyin library");
+TraderItemTests.Run(Check);
+foreach (bool literal in new[] { false, true })
+{
+	Check(TraderName.Matches("Luger CCI", "cc", literal), "case-insensitive trader name");
+	Check(TraderName.Matches("THICC 武器箱", "武器箱", literal), "localized trader name");
+	Check(!TraderName.Matches(null, "cc", literal), "missing trader name");
+	Check(!TraderName.Matches("<color=#CC0000>导轨</color>", "cc", literal), "ignore markup");
+	Check(TraderName.Matches("全尺寸导轨", "CC", literal) == !literal, "trader initials");
+	Check(TraderName.Matches("多插槽", "chacao", literal) == !literal, "trader full pinyin");
+	Check(TraderName.Matches("Nordic Corvette 7.62x51 AR-10膛口制退器", "CC", literal) == !literal, "trader word boundary");
+}
+foreach (string level in new[] { "40", "等级：40", "Lv. 40", "Level 40", "уровень 40", "レベル40", "레벨 40" })
+	Check(new SkillQuery(level).Level == 40, "displayed skill level " + level);
+const string buffLabel = "提升饮食的增益效果 <color=#54c1ff>40%</color>";
+foreach (string q in new[] { "饮食", "提升饮食", "yinshi", "zyxg", "40%", "40％", "提升饮食的增益效果40%" })
+	Check(new SkillQuery(q).Matches(buffLabel), "visible skill buff " + q);
+Check(!new SkillQuery("40").Matches(buffLabel), "a bare level must not match buff values");
+Check(!new SkillQuery("40%").Matches("降低时间 4%"), "distinct percentages");
+Check(!new SkillQuery("40%").Matches("降低时间 140%"), "exclude longer percentages");
+Check(!new SkillQuery("40%").Matches("降低时间 1.40%"), "exclude decimal suffix");
+Check(new SkillQuery("zyxg40%").Matches(buffLabel), "skill initials with percentage");
+Check(new SkillQuery("负面效果").Matches("降低针剂和饮食的负面效果作用时间 40%"), "second metabolism buff");
+Check(!new SkillQuery("54c1ff").Matches(buffLabel), "exclude TMP color data");
+Check(new SkillQuery("dx").Matches("代谢"), "skill initials");
+Check(new SkillQuery("daixie").Matches("代谢"), "skill pinyin");
+foreach (string input in new[] { "力量", "liliang", "ll" })
+{
+	var query = new SkillQuery(input);
+	var extended = new SkillQuery(input, includeDescription: true);
+	var skillMarks = new SearchMarks();
+	foreach (var (name, description) in new[] {
+		("耐力", "耐力影响跑步或跳跃时的耐力量和耐力消耗率"),
+		("健康", "健康技能可以在提升力量、耐力和活力技能时间接得到提升。") })
+	{
+		var title = new TMPro.TMP_Text { text = name };
+		var body = new TMPro.TMP_Text { text = description };
+		Check(!query.Matches(name) && !query.Matches(description, description: true), "skip descriptions " + input + name);
+		Check(extended.Matches(description, description: true), "opt-in description " + input + name);
+		extended.Mark(skillMarks, title);
+		extended.Mark(skillMarks, body, description: true);
+		Check(title.text == name && body.text.Contains(mark + "力量</mark>"), "mark only the description " + input + name);
+		query.Mark(skillMarks, body, description: true);
+		Check(body.text == description, "clear disabled description " + input + name);
+	}
+	var strength = new TMPro.TMP_Text { text = "力量" };
+	query.Mark(skillMarks, strength);
+	Check(strength.text == mark + "力量</mark>", "mark actual skill name " + input);
+	var unrelated = new TMPro.TMP_Text { text = "代谢" };
+	var effect = new TMPro.TMP_Text { text = "提升力量 5%" };
+	query.Mark(skillMarks, unrelated);
+	query.Mark(skillMarks, effect);
+	Check(unrelated.text == "代谢" && effect.text.Contains(mark + "力量</mark>"), "buff-only hit " + input);
+	skillMarks.Clear();
+	Check(strength.text == "力量" && effect.text == "提升力量 5%", "clear skill results " + input);
+}
+var unrelatedPercent = new TMPro.TMP_Text { text = "降低时间 140%" };
+new SkillQuery("40%").Mark(new SearchMarks(), unrelatedPercent);
+Check(unrelatedPercent.text == "降低时间 140%", "do not mark unrelated percent in another buff");
+Check(PinyinSearch.Matches("6B23-1 防弹衣（数码丛林迷彩）","fdy") &&
+	PinyinSearch.Matches("6B23-1 防弹衣（数码丛林迷彩）","fangdanyi"), "slot item full and abbreviated search");
+Check(PinyinSearch.Matches("阿斯缇亚","asty"), "voice initials");
 Check(PinyinSearch.Matches("螺栓", "螺"), "one character");
 Check(PinyinSearch.Matches("螺栓", "LUO SHUAN"), "full pinyin");
 Check(PinyinSearch.Matches("螺栓", "ls"), "initials");
@@ -145,6 +206,43 @@ foreach (var (input, code, hint) in new[] {
 	Check(LanguageText.Count(17).Contains("17"), "count " + input);
 }
 
+foreach (var code in new[] { "en", "ru", "jp", "kr" })
+{
+	LanguageText.Select(code);
+	foreach (string option in new[] { "商人名称仅匹配原文", "商品全名", "商品短名", "商品描述", "属性与数值", "使用功效", "搜索框整体缩放（%）", "记住上次输入", "全局搜索结果高亮", "技能搜索", "搜索技能说明与升级方式" })
+	{
+		var parts = LanguageText.Get(option).Split('~');
+		Check(parts.Length == 2 && Array.TrueForAll(parts, s => !string.IsNullOrWhiteSpace(s)), code + " option and tooltip " + option);
+	}
+	foreach (var key in new[] { "01. 基础与语言", "02. 市场、手册与仓库", "03. 商人商品与服装", "04. 任务与剧情",
+		"05. 成就与角色", "06. 消息与其他界面", "07. 记住上次输入", "08. 搜索框高度", "未选择商品搜索范围", "搜索声音", "搜索技能", "搜索头部", "搜索上衣", "搜索下装", "搜索商品", "搜索会话", "搜索历史消息", "搜索在售商品", "搜索奖励" })
+		Check(LanguageText.Get(key) != key && !LanguageText.Get(key).Contains('~'), code + " " + key);
+}
+
+using (var stream = new MemoryStream("""
+	{
+	  "menu":[{"pageId":"popular"},{"pageId":"clothing"}],
+	  "pages":[
+	    {"id":"popular","blocks":[{"offerId":"a","nameKey":"item"}]},
+	    {"id":"clothing","blocks":[{"offerId":"a","nameKey":"item"},{"offerId":"b","nameKey":"set"},{"offerId":"c","nameKey":"item"}]},
+	    {"id":"archived","blocks":[{"offerId":"d","nameKey":"item"}]}
+	  ],
+	  "prices":[{"id":"a","status":"AVAILABLE"},{"id":"b","status":"AVAILABLE"},{"id":"c","status":"UNAVAILABLE"},{"id":"d","status":"AVAILABLE"}],
+	  "locale":{"ch":{"item":"仓库扩容","set":"秋日装备礼包"},"en":{"item":"Expansion","set":"Autumn bundle"}}
+	}
+	"""u8.ToArray()))
+{
+	var products = ShopProduct.Load(stream, "ch");
+	Check(products.Count == 2 && products[1].Id == "b", "all shop pages, distinct available offers only");
+	Check(!products[1].Matches("qiuri"), "shop pinyin disabled");
+	Settings.IsPinyinSearchEnabled = Settings.IsPinyinInitialSearchEnabled = true;
+	Check(products[1].Matches("qiuri") && products[1].Matches("qrzb"), "shop pinyin and initials");
+	Check(!products[1].Matches("Autumn"), "shop alias disabled");
+	LanguageSearch.Configure(SearchRules.EnglishNames);
+	Check(products[1].Matches("autumn"), "shop English alias");
+	LanguageSearch.Configure(SearchRules.None);
+}
+
 LanguageText.Select("en");
 Check(!LanguageText.AllowsStatus(true, "locked") && LanguageText.AllowsStatus(false, "Locked"), "locked vs unlocked");
 Check(LanguageText.AllowsStatus(true, "earned") && !LanguageText.AllowsStatus(false, "earned"), "earned status");
@@ -153,7 +251,18 @@ Check(!LanguageText.AllowsStatus(false, "달성") && LanguageText.AllowsStatus(t
 LanguageText.Select("ch");
 Check(!LanguageText.AllowsStatus(false, "已完成") && LanguageText.AllowsStatus(true, "已完成"), "Chinese status");
 // With an IL2CPP build supplied, check the overload selected by the compiler.
-if (args.Length == 1)
+if (args.Length > 1)
+{
+	foreach (string code in new[] { "ch", "en", "ru", "jp", "kr" })
+	{
+		using var catalog = File.OpenRead(args[1]);
+		var rows = ShopProduct.Load(catalog, code);
+		Check(rows.Count > 0 && rows.TrueForAll(x => x.Matches(x.Name)), "local catalog " + code);
+		if (code == "ch") Check(rows.Exists(x => x.Matches("qiuri") && x.Name.Contains("秋日")), "local autumn bundle");
+		Console.WriteLine($"Shop {code} {rows.Count} distinct products");
+	}
+}
+if (args.Length >= 1)
 {
 	using var pe = new PEReader(File.OpenRead(args[0]));
 	var metadata = pe.GetMetadataReader();

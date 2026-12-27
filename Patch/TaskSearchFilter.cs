@@ -137,8 +137,37 @@ namespace SearchBarExtended.Patch
 		private static readonly Dictionary<QuestView, EQuestStatus> _questViewStatuses = new Dictionary<QuestView, EQuestStatus>();
 		private static readonly HashSet<TMP_Text> _ignoreTextChanged = new HashSet<TMP_Text>();
 #if SPT_5_0_IL2CPP
-		private static readonly Dictionary<TieredQuestListDisplayView, List<GameObject>> _hiddenBySearch =
-			new Dictionary<TieredQuestListDisplayView, List<GameObject>>();
+		private sealed class TieredSearchState
+		{
+			public readonly List<GameObject> Hidden = new();
+			public readonly List<BaseQuestAccessoryGroupView> Collapsed = new();
+
+			public void Hide(GameObject obj)
+			{
+				if (obj == null || !obj.activeSelf) return;
+				Hidden.Add(obj);
+				obj.SetActive(false);
+			}
+
+			public void HideHeader(BaseQuestAccessoryGroupView group, Transform quest)
+			{
+				// The title, status icons and chevron form one row. Walk up to the
+				// wrapper alongside the content, never disable an ancestor of the quests.
+				var root = group.transform;
+				foreach (var child in new Component[] { group._toggleButton, group._title,
+					group._tierAccessoryIconView, group._arrowIcon?.transform, group._availableToStartIcon?.transform,
+					group._availableToFinishIcon?.transform, group._availableToHandoverIcon?.transform })
+				{
+					if (child == null) continue;
+					var row = child.transform;
+					if (!row.IsChildOf(root) || quest.IsChildOf(row)) continue;
+					while (row.parent != null && !quest.IsChildOf(row.parent)) row = row.parent;
+					Hide(row.gameObject);
+				}
+			}
+		}
+
+		private static readonly Dictionary<TieredQuestListDisplayView, TieredSearchState> _hiddenBySearch = new();
 		private static readonly TextChangedAction _textChangedHandler = DelegateSupport.ConvertDelegate<TextChangedAction>(new Action<Object>(OnTextChanged));
 #else
 		private static readonly TextChangedAction _textChangedHandler = OnTextChanged;
@@ -223,6 +252,14 @@ namespace SearchBarExtended.Patch
 				_lastActiveListView = null;
 			}
 		}
+
+#if SPT_5_0_IL2CPP
+		internal static void Resize()
+		{
+			if (_lastActiveListView != null && Settings.IsTaskSearchBarEnabled)
+				QuestSearchBarBuilder.TryAttach(_lastActiveListView);
+		}
+#endif
 
 		internal static void OnSettingsChanged()
 		{
@@ -326,13 +363,16 @@ namespace SearchBarExtended.Patch
 		// Undo only our changes before the game reapplies its status and completion filters.
 		internal static void RestoreTieredVisibility(TieredQuestListDisplayView display)
 		{
-			List<GameObject> hidden;
-			if (!_hiddenBySearch.TryGetValue(display, out hidden)) return;
+			if (!_hiddenBySearch.TryGetValue(display, out var state)) return;
 			_hiddenBySearch.Remove(display);
 			if (display == null) return;
-			foreach (GameObject obj in hidden)
-			{
+			foreach (GameObject obj in state.Hidden)
 				if (obj != null) obj.SetActive(true);
+			foreach (var group in state.Collapsed)
+			{
+				if (group == null) continue;
+				group._expanded = false;
+				group.Refresh();
 			}
 		}
 
@@ -340,41 +380,57 @@ namespace SearchBarExtended.Patch
 		{
 			if (!Settings.IsTaskSearchBarEnabled || view == null || display == null) return;
 			string filter = GetFilter(view);
-			QuestListItem[] items = display.GetComponentsInChildren<QuestListItem>(true);
 			if (string.IsNullOrEmpty(filter))
 			{
 				if (_titleOriginals.Count > 0)
-					foreach (var item in items) ClearListTitleHighlight(item);
+					foreach (var item in display.GetComponentsInChildren<QuestListItem>(true)) ClearListTitleHighlight(item);
 				return;
 			}
 
-			var hidden = new List<GameObject>();
-			_hiddenBySearch[display] = hidden;
+			var state = new TieredSearchState();
+			_hiddenBySearch[display] = state;
+			foreach (var group in display.EnumerateGroups())
+			{
+				if (group == null || !group.gameObject.activeSelf || group._expanded) continue;
+				// Populate collapsed groups without firing the saved-preference event.
+				state.Collapsed.Add(group);
+				group._expanded = true;
+				group.Refresh();
+			}
+			var items = display.GetComponentsInChildren<QuestListItem>(true);
+			// Chain history controls live outside the filtered rows.
+			foreach (var chain in display.GetComponentsInChildren<QuestChainView>(true))
+			{
+				if (chain == null) continue;
+				void HideControl(Component control)
+				{
+					if (control == null || !control.gameObject.activeSelf ||
+						RuntimeCompat.SameObject(control.gameObject, chain.gameObject)) return;
+					state.Hide(control.gameObject);
+				}
+				HideControl(chain._historyToggle);
+				HideControl(chain._arrowIcon);
+				HideControl(chain._arrowBackground);
+			}
 			foreach (QuestListItem item in items)
 			{
 				if (item == null || !item.gameObject.activeSelf) continue;
 				ApplyFilterToItem(view, item);
-				if (!item.gameObject.activeSelf) hidden.Add(item.gameObject);
+				if (!item.gameObject.activeSelf) state.Hidden.Add(item.gameObject);
 			}
 			foreach (BaseQuestAccessoryGroupView group in display.EnumerateGroups())
 			{
 				if (group == null || !group.gameObject.activeSelf) continue;
-				bool hasVisibleQuest = false;
-				QuestListItem[] groupItems = group.GetComponentsInChildren<QuestListItem>(true);
-				for (int i = 0; i < groupItems.Length; i++)
+				// ApplyFilters can run before the screen itself is active.
+				QuestListItem match = null;
+				foreach (var candidate in group.GetComponentsInChildren<QuestListItem>(true))
 				{
-					if (groupItems[i] != null && groupItems[i].gameObject.activeSelf)
-					{
-						hasVisibleQuest = true;
-						break;
-					}
+					if (candidate == null || !candidate.gameObject.activeSelf) continue;
+					match = candidate;
+					break;
 				}
-				// A collapsed group may not have spawned any rows yet.
-				if (!hasVisibleQuest && groupItems.Length > 0)
-				{
-					hidden.Add(group.gameObject);
-					group.gameObject.SetActive(false);
-				}
+				if (match != null) state.HideHeader(group, match.transform);
+				else state.Hide(group.gameObject);
 			}
 			display.UpdateCounter();
 		}
@@ -521,6 +577,11 @@ namespace SearchBarExtended.Patch
 			}
 
 			_filters[view] = string.Empty;
+#if SPT_5_0_IL2CPP
+			// The last search may have been in the other display mode.
+			foreach (var tiered in view.GetComponentsInChildren<TieredQuestListDisplayView>(true))
+				RestoreTieredVisibility(tiered);
+#endif
 			try
 			{
 				RefreshList(view);

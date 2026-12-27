@@ -8,6 +8,9 @@ namespace SearchBarExtended.Patch
 	{
 		internal static string MarkMatchPreservingTags(string text, string query)
 		{
+#if SPT_5_0_IL2CPP
+			if (!Settings.HighlightEnabled) return text;
+#endif
 			if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(query)) return text;
 			string plain = StripTags(text);
 			int start = plain.IndexOf(query, StringComparison.OrdinalIgnoreCase);

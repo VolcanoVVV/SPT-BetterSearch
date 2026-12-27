@@ -8,6 +8,10 @@
     <EmbeddedResource Include="../IL2CPP/readings.tsv.gz" LogicalName="SearchBarExtended.readings.gz" />
     <EmbeddedResource Include="../IL2CPP/translations.txt" LogicalName="SearchBarExtended.translations" />
     <Compile Include="../IL2CPP/LanguageText.cs" />
+    <Compile Include="../IL2CPP/ShopCatalog.cs" />
+    <Compile Include="../IL2CPP/SkillQuery.cs" />
+    <Compile Include="../IL2CPP/TraderName.cs" />
+    <Compile Include="../IL2CPP/TraderItemIndex.cs" />
     <Compile Include="../IL2CPP/LanguageSearch.cs" />
     <Compile Include="../IL2CPP/Japanese.cs" />
     <Compile Include="../Patch/PinyinSearch.cs" />

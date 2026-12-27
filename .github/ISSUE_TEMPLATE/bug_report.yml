@@ -19,8 +19,8 @@ body:
   - type: input
     id: mod-version
     attributes:
-      label: SearchBarExtended 版本
-      placeholder: 例如 1.6.0
+      label: Better Search 版本
+      placeholder: 例如 1.7.0
     validations:
       required: true
   - type: textarea

@@ -1,6 +1,6 @@
 # 参与贡献
 
-感谢你愿意改进 SearchBarExtended。
+感谢你愿意改进 Volcano's Better Search（火山家的搜索增强）。
 
 ## 开始之前
 

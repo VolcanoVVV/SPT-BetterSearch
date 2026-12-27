@@ -1,13 +1,16 @@
 [CmdletBinding()]
-param()
+param(
+	[ValidateSet('3.11', '4.0', '4.1', '5.0-IL2CPP')]
+	[string[]]$GameVersion = @('3.11', '4.0', '4.1', '5.0-IL2CPP')
+)
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = [System.IO.Path]::GetFullPath($PSScriptRoot)
 $solutionPath = Join-Path $projectRoot 'SearchBarExtended.sln'
 $il2cppProjectPath = Join-Path $projectRoot 'IL2CPP\SearchBarExtended.IL2CPP.csproj'
 $artifactsRoot = [System.IO.Path]::GetFullPath((Join-Path $projectRoot 'artifacts'))
-$pluginVersion = '1.6.0'
-$stagingRoot = Join-Path $artifactsRoot "staging\$pluginVersion"
+$pluginVersion = '1.7.0'
+$stagingRoot = Join-Path $artifactsRoot "staging\BetterSearch-$pluginVersion"
 $releaseRoot = Join-Path $artifactsRoot 'release'
 $matrix = @(
 	@{ GameVersion = '3.11'; Configuration = '3.11-Release'; Project = $solutionPath; BuildRoot = 'bin\3.11\Release\SearchBarExtended' },
@@ -27,6 +30,7 @@ function Assert-ArtifactsChild([string]$path) {
 New-Item -ItemType Directory -Force -Path $stagingRoot, $releaseRoot | Out-Null
 
 foreach ($target in $matrix) {
+	if ($target.GameVersion -notin $GameVersion) { continue }
 	& dotnet build $target.Project -c $target.Configuration -p:DeployToGame=false
 	if ($LASTEXITCODE -ne 0) {
 		throw "Build failed for SPT $($target.GameVersion)."
@@ -49,7 +53,7 @@ foreach ($target in $matrix) {
 	Copy-Item -LiteralPath $pluginDll, $pinyinDll -Destination $pluginStage
 	Copy-Item -LiteralPath (Join-Path $projectRoot 'THIRD_PARTY_NOTICES.md') -Destination $pluginStage
 
-	$archivePath = Join-Path $releaseRoot "SearchBarExtended-$pluginVersion-SPT-$($target.GameVersion).zip"
+	$archivePath = Join-Path $releaseRoot "BetterSearch-$pluginVersion-SPT-$($target.GameVersion).zip"
 	Assert-ArtifactsChild $archivePath
 	if (Test-Path -LiteralPath $archivePath) {
 		Remove-Item -LiteralPath $archivePath -Force
@@ -57,6 +61,7 @@ foreach ($target in $matrix) {
 	Compress-Archive -LiteralPath (Join-Path $targetStage 'BepInEx') -DestinationPath $archivePath -CompressionLevel Optimal
 }
 
-Get-ChildItem -LiteralPath $releaseRoot -Filter "SearchBarExtended-$pluginVersion-SPT-*.zip" |
+Get-ChildItem -LiteralPath $releaseRoot -Filter "BetterSearch-$pluginVersion-SPT-*.zip" |
+	Where-Object { $_.BaseName.Substring("BetterSearch-$pluginVersion-SPT-".Length) -in $GameVersion } |
 	Sort-Object Name |
 	Select-Object Name, Length, LastWriteTime

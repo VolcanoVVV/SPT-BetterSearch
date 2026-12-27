@@ -87,7 +87,7 @@ namespace SearchBarExtended.Patch
 				{
 					ReleaseInput();
 					_screen = screen;
-					_query = Settings.AchievementHistory?.Value == true ? _history.Trim() : string.Empty;
+					_query = Settings.KeepAchievementInput ? _history.Trim() : string.Empty;
 				}
 				Marks.Clear();
 				ResetObjectives();
@@ -115,7 +115,8 @@ namespace SearchBarExtended.Patch
 				screen._currentProgressValueText, LanguageText.Get("搜索成就"), Clear, out _count);
 			var layout = _input.GetComponent<LayoutElement>();
 			layout.layoutPriority = 2;
-			layout.minHeight = layout.preferredHeight = 30f;
+			layout.minHeight = layout.preferredHeight = Settings.Height("搜索成就");
+			CharacterSearchBox.Resize(_input, layout.preferredHeight);
 			layout.flexibleHeight = 0f;
 			_input.transform.SetSiblingIndex(progress.GetSiblingIndex());
 			_panel.preferredHeight = _originalHeight + layout.preferredHeight + group.spacing;
@@ -123,6 +124,16 @@ namespace SearchBarExtended.Patch
 			_listener = RuntimeCompat.CreateUnityAction<string>(Changed);
 			_input.onValueChanged.AddListener(_listener);
 			_input.gameObject.SetActive(true);
+		}
+
+		internal static void Resize()
+		{
+			if (_input == null || _panel == null) return;
+			var layout = _input.GetComponent<LayoutElement>();
+			var group = _input.transform.parent.GetComponent<VerticalLayoutGroup>();
+			layout.minHeight = layout.preferredHeight = Settings.Height("搜索成就");
+			_panel.preferredHeight = _originalHeight + layout.preferredHeight + group.spacing;
+			CharacterSearchBox.Resize(_input, layout.preferredHeight);
 		}
 
 		private static void Clear()
@@ -138,7 +149,7 @@ namespace SearchBarExtended.Patch
 
 		private static void Changed(string text)
 		{
-			_history = Settings.AchievementHistory.Value ? text ?? string.Empty : string.Empty;
+			_history = Settings.KeepAchievementInput ? text ?? string.Empty : string.Empty;
 			int revision = ++_revision;
 			SearchBarExtendedPlugin.Instance?.RunCoroutine(RefreshAfterDelay(revision));
 		}
@@ -235,7 +246,7 @@ namespace SearchBarExtended.Patch
 
 		private static void HighlightTooltip()
 		{
-			if (_tooltip == null || _tooltipConditions == null || !Settings.AchievementHighlight.Value ||
+			if (_tooltip == null || _tooltipConditions == null || !Settings.HighlightEnabled || !Settings.AchievementHighlight.Value ||
 				!Settings.AchievementObjectives.Value || _query.Length == 0) return;
 			var rows = _tooltip._labelsPool;
 			if (rows == null) return;
@@ -282,7 +293,7 @@ namespace SearchBarExtended.Patch
 		// SetupText runs for every recycled row, including rows scrolled in after filtering.
 		internal static void Highlight(AchievementView view)
 		{
-			if (_input == null || _query.Length == 0 || !Settings.AchievementHighlight.Value) return;
+			if (_input == null || _query.Length == 0 || !Settings.HighlightEnabled || !Settings.AchievementHighlight.Value) return;
 			try
 			{
 				if (_screen == null || (!Building && !view.transform.IsChildOf(_screen.transform))) return;
@@ -320,7 +331,7 @@ namespace SearchBarExtended.Patch
 				}
 				return;
 			}
-			if (!Settings.ShowAchievementBar || Settings.AchievementHistory?.Value != true) _history = string.Empty;
+			if (!Settings.ShowAchievementBar || !Settings.KeepAchievementInput) _history = string.Empty;
 			if (!Settings.ShowAchievementBar)
 			{
 				ReleaseInput();

@@ -38,6 +38,7 @@ namespace SearchBarExtended.Patch
 		private enum Section { Title, Note, Objective }
 		private readonly record struct Hit(QuestChapter Chapter, Section Section, string Id);
 		private static readonly List<Hit> Hits = new();
+		private static readonly List<GameObject> Hidden = new();
 		private static readonly SearchMarks Marks = new();
 		private static MainQuestTabView _tab;
 		private static TMP_InputField _input;
@@ -68,7 +69,7 @@ namespace SearchBarExtended.Patch
 				if (!Settings.ShowStoryBar) return;
 				if (_input != null)
 				{
-					Clear();
+					if (!_navigating) Changed(_input.text);
 					return;
 				}
 				// The chapter panel starts two units below the 50-unit tab strip.
@@ -79,8 +80,7 @@ namespace SearchBarExtended.Patch
 				_input.GetComponent<LayoutElement>().ignoreLayout = true;
 				rect.anchorMin = new Vector2(0.58f, 1f);
 				rect.anchorMax = Vector2.one;
-				rect.offsetMin = new Vector2(0f, 11f);
-				rect.offsetMax = new Vector2(-10f, 43f);
+				Resize();
 				_listener = RuntimeCompat.CreateUnityAction<string>(Changed);
 				_input.onValueChanged.AddListener(_listener);
 				_input.gameObject.SetActive(true);
@@ -90,6 +90,16 @@ namespace SearchBarExtended.Patch
 				Shutdown();
 				Report(ex);
 			}
+		}
+
+		internal static void Resize()
+		{
+			if (_input == null) return;
+			var rect = _input.GetComponent<RectTransform>();
+			float height = Settings.Height("搜索剧情");
+			rect.offsetMin = new Vector2(0, 27 - height / 2);
+			rect.offsetMax = new Vector2(-10, 27 + height / 2);
+			CharacterSearchBox.Resize(_input, height);
 		}
 
 		internal static void Selected(MainQuestTabView tab)
@@ -116,15 +126,18 @@ namespace SearchBarExtended.Patch
 
 		private static void Changed(string text)
 		{
-			ResetResults();
-			if (!string.IsNullOrWhiteSpace(text))
+			bool pending = !string.IsNullOrWhiteSpace(text);
+			ResetResults(!pending);
+			if (pending)
 				SearchBarExtendedPlugin.Instance?.RunCoroutine(SearchAfterDelay(_revision));
 		}
 
 		private static IEnumerator SearchAfterDelay(int revision)
 		{
 			yield return new WaitForSecondsRealtime(0.25f);
-			if (revision != _revision || !Active) yield break;
+			if (revision != _revision) yield break;
+			RestoreChapters();
+			if (!Active) yield break;
 			try
 			{
 				_query = _input.text.Trim();
@@ -133,8 +146,14 @@ namespace SearchBarExtended.Patch
 				foreach (var icon in list.GetComponentsInChildren<MainQuestChapterIconView>(false))
 				{
 					if (icon == null || !icon.isActiveAndEnabled || icon._chapter == null) continue;
+					int before = Hits.Count;
 					try { AddChapter(icon._chapter); }
-					catch (Exception ex) { Report(ex); }
+					catch (Exception ex) { Report(ex); continue; }
+					if (Hits.Count == before)
+					{
+						Hidden.Add(icon.gameObject);
+						icon.gameObject.SetActive(false);
+					}
 				}
 				Move(1);
 			}
@@ -211,7 +230,7 @@ namespace SearchBarExtended.Patch
 			{
 				if (hit.HasValue && !RuntimeCompat.SameObject(_tab._selectedChapter, hit.Value.Chapter)) yield break;
 				Marks.Clear();
-				bool highlight = Settings.StoryHighlight.Value;
+				bool highlight = Settings.HighlightEnabled && Settings.StoryHighlight.Value;
 				if (highlight && Settings.StoryTitle.Value)
 					Marks.Apply(_tab._chapterDescriptionView._nameField, _query);
 				RectTransform target = null;
@@ -268,11 +287,19 @@ namespace SearchBarExtended.Patch
 				(center.y + offset - viewport.rect.center.y) / overflow);
 		}
 
-		private static void ResetResults()
+		private static void RestoreChapters()
+		{
+			foreach (var icon in Hidden)
+				if (icon != null) icon.SetActive(true);
+			Hidden.Clear();
+		}
+
+		private static void ResetResults(bool restore = true)
 		{
 			_revision++;
 			Marks.Clear();
 			Hits.Clear();
+			if (restore) RestoreChapters();
 			_index = -1;
 			_query = string.Empty;
 			if (_count != null) _count.text = string.Empty;
