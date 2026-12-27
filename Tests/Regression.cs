@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using SearchBarExtended;
@@ -266,6 +267,17 @@ if (args.Length >= 1)
 {
 	using var pe = new PEReader(File.OpenRead(args[0]));
 	var metadata = pe.GetMetadataReader();
+	var entry = metadata.TypeDefinitions.Select(metadata.GetTypeDefinition)
+		.Single(t => metadata.GetString(t.Name) == "SearchBarExtendedPlugin");
+	var plugin = entry.GetCustomAttributes().Select(metadata.GetCustomAttribute).Single(a =>
+	{
+		if (a.Constructor.Kind != HandleKind.MemberReference) return false;
+		var owner = metadata.GetMemberReference((MemberReferenceHandle)a.Constructor).Parent;
+		return owner.Kind == HandleKind.TypeReference &&
+			metadata.GetString(metadata.GetTypeReference((TypeReferenceHandle)owner).Name) == "BepInPlugin";
+	});
+	var argsBlob = metadata.GetBlobReader(plugin.Value);
+	Check(argsBlob.ReadUInt16() == 1 && argsBlob.ReadSerializedString() == "com.volcano.bettersearch", "BepInPlugin GUID");
 	bool found = false;
 	foreach (var handle in metadata.MemberReferences)
 	{

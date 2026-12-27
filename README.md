@@ -69,7 +69,7 @@ SPT 3.11 对应的游戏版本中没有本模组所适配的仓库搜索窗口�
    BepInEx/plugins/SearchBarExtended/hyjiacan.py4n.dll
    ```
 
-4. 启动游戏，按 F12 查找“火山家的搜索增强”或 “Volcano's Better Search”。为方便覆盖升级，安装目录、DLL 名称及插件 GUID 仍沿用原标识。
+4. 启动游戏，按 F12 查找“火山家的搜索增强”或 “Volcano's Better Search”。插件 GUID 为 `com.volcano.bettersearch`。
 
 升级旧版时，请先确认 `BepInEx/plugins` 下没有同时存在旧的 `SearchBarFix.dll` 或重复的 `SearchBarExtended.dll`。
 
@@ -78,8 +78,10 @@ SPT 3.11 对应的游戏版本中没有本模组所适配的仓库搜索窗口�
 首次启动后，配置文件会生成在：
 
 ```text
-BepInEx/config/com.Volcano.searchbarextended.cfg
+BepInEx/config/com.volcano.bettersearch.cfg
 ```
+
+如果新配置文件不存在，插件会复制同目录中 `com.Volcano.searchbarextended.cfg` 的设置。原文件会保留，已有的新配置不会被覆盖。
 
 主要配置包括：
 

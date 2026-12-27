@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
 using HarmonyLib;
@@ -13,7 +14,7 @@ namespace SearchBarExtended
 	[BepInPlugin(PluginGuid, PluginName, PluginVersion)]
 	public sealed partial class SearchBarExtendedPlugin : BaseUnityPlugin
 	{
-		internal const string PluginGuid = "com.Volcano.searchbarextended";
+		internal const string PluginGuid = "com.volcano.bettersearch";
 		internal const string PluginName = "火山家的搜索增强";
 		internal const string PluginVersion = "1.7.0";
 
@@ -38,9 +39,28 @@ namespace SearchBarExtended
 		}
 #endif
 
+		// BepInEx loads the GUID-based path before Initialize. Import before Bind saves defaults.
+		private static void ImportLegacySettings(ConfigFile config)
+		{
+			string destination = config.ConfigFilePath;
+			if (File.Exists(destination)) return;
+			string source = Path.Combine(Path.GetDirectoryName(destination), "com.Volcano.searchbarextended.cfg");
+			if (!File.Exists(source)) return;
+			File.Copy(source, destination, overwrite: false);
+			config.Reload();
+		}
+
 		private void Initialize()
 		{
 			Instance = this;
+			try
+			{
+				ImportLegacySettings(Config);
+			}
+			catch (Exception ex)
+			{
+				Logger.LogWarning("Better Search could not import legacy settings: " + ex.Message);
+			}
 			try
 			{
 				Settings.Bind(Config);

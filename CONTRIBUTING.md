@@ -33,5 +33,5 @@
 
 - 八个构建配置均为 `0 警告 / 0 错误`。
 - 四个 Release 包只包含 `SearchBarExtended.dll`、`hyjiacan.py4n.dll` 和第三方许可声明。
-- 插件 GUID 保持为 `com.Volcano.searchbarextended`，避免破坏已有配置。
+- 插件 GUID 为 `com.volcano.bettersearch`。BepInEx、Harmony 和 F12 共用 `SearchBarExtendedPlugin.PluginGuid`。
 - 压缩包必须使用 `BepInEx/plugins/SearchBarExtended` 目录结构。
