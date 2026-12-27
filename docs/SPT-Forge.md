@@ -4,7 +4,7 @@
 
 **v1.7.0 · SPT 5.0 IL2CPP · EFT 1.3.5.48982 · Client only**
 
-[Download v1.7.0](https://github.com/VolcanoVVV/SPT-SearchBarExtended/releases/download/v1.7.0/BetterSearch-1.7.0-SPT-5.0-IL2CPP.zip) · [GitHub release](https://github.com/VolcanoVVV/SPT-SearchBarExtended/releases/tag/v1.7.0) · [Source](https://github.com/VolcanoVVV/SPT-SearchBarExtended)
+[Download v1.7.0](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/download/v1.7.0/BetterSearch-1.7.0-SPT-5.0-IL2CPP.zip) · [GitHub release](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/tag/v1.7.0) · [Source](https://github.com/VolcanoVVV/SPT-BetterSearch)
 
 **Volcano's Better Search** is a multilingual search mod for SPT. Find items by short name, jump to a quest objective, or look up a skill by its effect right where you play.
 
@@ -55,15 +55,15 @@ In a non-English interface, enable English item aliases to use names like `Bolts
 
 **Where are my settings saved?** Use F12 to adjust the mod in game. Your settings are stored in `BepInEx/config/com.volcano.bettersearch.cfg`.
 
-[Report a problem](https://github.com/VolcanoVVV/SPT-SearchBarExtended/issues) with your game and mod versions, language, screen, search term and steps to reproduce it. Remove personal details from screenshots and logs.
+[Report a problem](https://github.com/VolcanoVVV/SPT-BetterSearch/issues) with your game and mod versions, language, screen, search term and steps to reproduce it. Remove personal details from screenshots and logs.
 
-[Language guide](https://github.com/VolcanoVVV/SPT-SearchBarExtended/blob/v1.7.0/docs/languages.md) · [Third-party notices](https://github.com/VolcanoVVV/SPT-SearchBarExtended/blob/v1.7.0/THIRD_PARTY_NOTICES.md)
+[Language guide](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.0/docs/languages.md) · [Third-party notices](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.0/THIRD_PARTY_NOTICES.md)
 
 ### 中文
 
 **v1.7.0 · SPT 5.0 IL2CPP · EFT 1.3.5.48982 · 仅客户端**
 
-[下载 v1.7.0](https://github.com/VolcanoVVV/SPT-SearchBarExtended/releases/download/v1.7.0/BetterSearch-1.7.0-SPT-5.0-IL2CPP.zip) · [GitHub 发布页](https://github.com/VolcanoVVV/SPT-SearchBarExtended/releases/tag/v1.7.0) · [源代码](https://github.com/VolcanoVVV/SPT-SearchBarExtended)
+[下载 v1.7.0](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/download/v1.7.0/BetterSearch-1.7.0-SPT-5.0-IL2CPP.zip) · [GitHub 发布页](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/tag/v1.7.0) · [源代码](https://github.com/VolcanoVVV/SPT-BetterSearch)
 
 **火山家的搜索增强** 是一款为 SPT 设计的多语言搜索模组。只记得物品的读音、任务里的一句话，或某个技能的加成数值？在对应界面输入你记得的部分，就能筛选结果。
 
@@ -107,15 +107,15 @@ In a non-English interface, enable English item aliases to use names like `Bolts
 
 **配置文件在哪里？** 按 F12 即可在游戏内调整选项，设置保存在 `BepInEx/config/com.volcano.bettersearch.cfg`。
 
-[反馈问题](https://github.com/VolcanoVVV/SPT-SearchBarExtended/issues)时请附上游戏和模组版本、语言、所在界面、搜索词和复现步骤。分享截图或日志前请移除个人信息。
+[反馈问题](https://github.com/VolcanoVVV/SPT-BetterSearch/issues)时请附上游戏和模组版本、语言、所在界面、搜索词和复现步骤。分享截图或日志前请移除个人信息。
 
-[语言与词库说明](https://github.com/VolcanoVVV/SPT-SearchBarExtended/blob/v1.7.0/docs/languages.md) · [第三方许可](https://github.com/VolcanoVVV/SPT-SearchBarExtended/blob/v1.7.0/THIRD_PARTY_NOTICES.md)
+[语言与词库说明](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.0/docs/languages.md) · [第三方许可](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.0/THIRD_PARTY_NOTICES.md)
 
 ### 日本語
 
 **v1.7.0 · SPT 5.0 IL2CPP · EFT 1.3.5.48982 · クライアント専用**
 
-[ダウンロード v1.7.0](https://github.com/VolcanoVVV/SPT-SearchBarExtended/releases/download/v1.7.0/BetterSearch-1.7.0-SPT-5.0-IL2CPP.zip) · [GitHub リリースページ](https://github.com/VolcanoVVV/SPT-SearchBarExtended/releases/tag/v1.7.0) · [ソースコード](https://github.com/VolcanoVVV/SPT-SearchBarExtended)
+[ダウンロード v1.7.0](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/download/v1.7.0/BetterSearch-1.7.0-SPT-5.0-IL2CPP.zip) · [GitHub リリースページ](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/tag/v1.7.0) · [ソースコード](https://github.com/VolcanoVVV/SPT-BetterSearch)
 
 **Volcano's Better Search** は、SPT でアイテムやタスク、スキルを探しやすくする多言語対応の検索 MOD です。日本語では、漢字に変換せずにひらがなやローマ字で検索できます。
 
@@ -171,15 +171,15 @@ In a non-English interface, enable English item aliases to use names like `Bolts
 
 **設定はどこに保存されますか？** ゲーム内で F12 を押すと設定を変更できます。保存先は `BepInEx/config/com.volcano.bettersearch.cfg` です。
 
-[不具合の報告](https://github.com/VolcanoVVV/SPT-SearchBarExtended/issues)には、ゲームと MOD のバージョン、言語、画面、入力した検索語、再現手順を添えてください。画像やログから個人情報を削除してください。
+[不具合の報告](https://github.com/VolcanoVVV/SPT-BetterSearch/issues)には、ゲームと MOD のバージョン、言語、画面、入力した検索語、再現手順を添えてください。画像やログから個人情報を削除してください。
 
-[言語と辞書について](https://github.com/VolcanoVVV/SPT-SearchBarExtended/blob/v1.7.0/docs/languages.md) · [ライセンス](https://github.com/VolcanoVVV/SPT-SearchBarExtended/blob/v1.7.0/THIRD_PARTY_NOTICES.md)
+[言語と辞書について](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.0/docs/languages.md) · [ライセンス](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.0/THIRD_PARTY_NOTICES.md)
 
 ### 한국어
 
 **v1.7.0 · SPT 5.0 IL2CPP · EFT 1.3.5.48982 · 클라이언트 전용**
 
-[v1.7.0 다운로드](https://github.com/VolcanoVVV/SPT-SearchBarExtended/releases/download/v1.7.0/BetterSearch-1.7.0-SPT-5.0-IL2CPP.zip) · [GitHub 배포 페이지](https://github.com/VolcanoVVV/SPT-SearchBarExtended/releases/tag/v1.7.0) · [소스 코드](https://github.com/VolcanoVVV/SPT-SearchBarExtended)
+[v1.7.0 다운로드](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/download/v1.7.0/BetterSearch-1.7.0-SPT-5.0-IL2CPP.zip) · [GitHub 배포 페이지](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/tag/v1.7.0) · [소스 코드](https://github.com/VolcanoVVV/SPT-BetterSearch)
 
 **Volcano's Better Search**는 SPT에서 아이템, 퀘스트, 스킬을 쉽게 찾을 수 있도록 도와주는 다국어 검색 모드입니다. 한글로 검색할 때는 이름 전체를 입력하지 않고 초성만으로도 찾을 수 있습니다.
 
@@ -235,8 +235,8 @@ In a non-English interface, enable English item aliases to use names like `Bolts
 
 **설정은 어디에 저장되나요?** 게임에서 F12를 눌러 설정을 변경할 수 있습니다. 설정은 `BepInEx/config/com.volcano.bettersearch.cfg`에 저장됩니다.
 
-[문제 신고](https://github.com/VolcanoVVV/SPT-SearchBarExtended/issues) 시 게임 및 모드 버전, 언어, 화면, 입력한 검색어와 재현 방법을 알려 주세요. 스크린샷이나 로그를 공유하기 전에 개인 정보를 지워 주세요.
+[문제 신고](https://github.com/VolcanoVVV/SPT-BetterSearch/issues) 시 게임 및 모드 버전, 언어, 화면, 입력한 검색어와 재현 방법을 알려 주세요. 스크린샷이나 로그를 공유하기 전에 개인 정보를 지워 주세요.
 
-[언어 및 사전 안내](https://github.com/VolcanoVVV/SPT-SearchBarExtended/blob/v1.7.0/docs/languages.md) · [라이선스](https://github.com/VolcanoVVV/SPT-SearchBarExtended/blob/v1.7.0/THIRD_PARTY_NOTICES.md)
+[언어 및 사전 안내](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.0/docs/languages.md) · [라이선스](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.0/THIRD_PARTY_NOTICES.md)
 
 {.endtabset}

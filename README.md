@@ -9,7 +9,7 @@
   <strong>Volcano's Better Search</strong> · SPT 多语言搜索、读音匹配与结果高亮
 </p>
 <p align="center">
-  <a href="https://github.com/VolcanoVVV/SPT-SearchBarExtended/releases/latest">下载 SPT 5.0 版</a> ·
+  <a href="https://github.com/VolcanoVVV/SPT-BetterSearch/releases/latest">下载 SPT 5.0 版</a> ·
   <a href="#安装">安装说明</a> ·
   <a href="#配置">F12 设置</a> ·
   <a href="CHANGELOG.md">更新日志</a>
@@ -38,7 +38,7 @@
 
 ## 版本兼容性
 
-`main` 以 SPT 5.0 IL2CPP 为当前开发目标，保留旧版 Mono 构建配置。[4.1-legacy](https://github.com/VolcanoVVV/SPT-SearchBarExtended/tree/4.1-legacy) 保存迁移前的 Mono 源码。
+`main` 以 SPT 5.0 IL2CPP 为当前开发目标，保留旧版 Mono 构建配置。[4.1-legacy](https://github.com/VolcanoVVV/SPT-BetterSearch/tree/4.1-legacy) 保存迁移前的 Mono 源码。
 
 | 功能 | SPT 3.11 Mono | SPT 4.0 Mono | SPT 4.1 Mono | SPT 5.0 IL2CPP |
 | --- | :---: | :---: | :---: | :---: |
@@ -60,7 +60,7 @@ SPT 3.11 对应的游戏版本中没有本模组所适配的仓库搜索窗口�
 
 ## 安装
 
-1. SPT 5.0 请从 [GitHub Releases](https://github.com/VolcanoVVV/SPT-SearchBarExtended/releases/tag/v1.7.0) 下载 `BetterSearch-1.7.0-SPT-5.0-IL2CPP.zip`。旧版 Mono 请使用对应版本的构建。
+1. SPT 5.0 请从 [GitHub Releases](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/tag/v1.7.0) 下载 `BetterSearch-1.7.0-SPT-5.0-IL2CPP.zip`。旧版 Mono 请使用对应版本的构建。
 2. 将压缩包内的 `BepInEx` 文件夹解压到 SPT 游戏根目录。
 3. 确认最终文件位于：
 
