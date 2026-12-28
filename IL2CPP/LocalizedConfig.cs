@@ -41,8 +41,8 @@ namespace SearchBarExtended
 
 		internal void BindRules()
 		{
-			void Rule(SearchRules flag, string key, string language, string tip) =>
-				_rules.Add(Bind(LanguageSection, key, true, new ConfigDescription(tip), language), flag);
+			void Rule(SearchRules flag, string key, string language, string tip, bool defaultValue = true) =>
+				_rules.Add(Bind(LanguageSection, key, defaultValue, new ConfigDescription(tip), language), flag);
 			Rule(SearchRules.Separators, "Ignore separators", "en", "Match AK-74 with ak74.");
 			Rule(SearchRules.Yo, "Fold Yo", "ru", "Не различать ё и е.");
 			Rule(SearchRules.Transliteration, "Transliterate", "ru", "Искать кириллицу латиницей.");
@@ -52,7 +52,8 @@ namespace SearchBarExtended
 			Rule(SearchRules.Initials, "Choseong", "kr", "초성으로 검색합니다.");
 			Rule(SearchRules.Jamo, "Jamo", "kr", "자모로 검색합니다.");
 			Rule(SearchRules.Spaces, "Spaces", "kr", "띄어쓰기를 무시합니다.");
-			Rule(SearchRules.EnglishNames, "英文物品别名", null, "允许用英文全名或简称搜索本地化物品。只有显示文本中匹配的部分会高亮。");
+			Rule(SearchRules.EnglishNames, "英文物品别名", null,
+				"默认只查当前语言的物品名。开启后也查英文全名和简称，例如用 Bolts 搜索螺栓。", defaultValue: false);
 			ExtendedHighlight = Bind(LanguageSection, "扩展匹配高亮", true, "高亮使用语言规则命中的文字。");
 			Translate();
 			ApplyRules();
@@ -86,7 +87,7 @@ namespace SearchBarExtended
 				if (entry == Settings.EnablePinyinResultHighlight && code == "ch")
 					tag.Description = "高亮拼音和首字母对应的文字，关闭后仍高亮原文。";
 				if (entry == Settings.CharacterPinyin && code == "ch")
-					tag.Description = "在支线与行动任务中补充拼音和公开奖励的英文别名匹配，不影响原生搜索。";
+					tag.Description = "在支线与行动任务中补充拼音匹配。公开奖励是否匹配英文名由“英文物品别名”控制。";
 			}
 			Arrange();
 		}

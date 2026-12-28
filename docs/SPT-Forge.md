@@ -2,9 +2,9 @@
 
 ### English
 
-**v1.7.0 · SPT 5.0 IL2CPP · EFT 1.3.5.48982 · Client only**
+**v1.7.1 · SPT 5.0 IL2CPP · EFT 1.3.5.48982 · Client only**
 
-[Download v1.7.0](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/download/v1.7.0/BetterSearch-1.7.0-SPT-5.0-IL2CPP.zip) · [GitHub release](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/tag/v1.7.0) · [Source](https://github.com/VolcanoVVV/SPT-BetterSearch)
+[Download v1.7.1](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/download/v1.7.1/BetterSearch-1.7.1-SPT-5.0-IL2CPP.zip) · [GitHub release](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/tag/v1.7.1) · [Source](https://github.com/VolcanoVVV/SPT-BetterSearch)
 
 **Volcano's Better Search** is a multilingual search mod for SPT. Find items by short name, jump to a quest objective, or look up a skill by its effect right where you play.
 
@@ -33,7 +33,7 @@ Search rules and F12 labels follow your game language. The mod supports English,
 | Korean | `ㅂㅌ` or `ㅂㅗㄹㅌㅡ` | 볼트 |
 | Russian | `bolty` | Болты |
 
-In a non-English interface, enable English item aliases to use names like `Bolts` in supported lists, including the flea market and Hideout crafting. Trader stock uses the fields you select in the current game language.
+Item searches use the current interface language by default. Upgrades keep your saved setting. In a non-English interface, turn on **English item names** in F12 group 01 to find items by English names such as `Bolts` in the flea market and Hideout crafting. Trader stock uses the fields you select in the current game language.
 
 #### Installation
 
@@ -57,13 +57,13 @@ In a non-English interface, enable English item aliases to use names like `Bolts
 
 [Report a problem](https://github.com/VolcanoVVV/SPT-BetterSearch/issues) with your game and mod versions, language, screen, search term and steps to reproduce it. Remove personal details from screenshots and logs.
 
-[Language guide](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.0/docs/languages.md) · [Third-party notices](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.0/THIRD_PARTY_NOTICES.md)
+[Language guide](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.1/docs/languages.md) · [Third-party notices](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.1/THIRD_PARTY_NOTICES.md)
 
 ### 中文
 
-**v1.7.0 · SPT 5.0 IL2CPP · EFT 1.3.5.48982 · 仅客户端**
+**v1.7.1 · SPT 5.0 IL2CPP · EFT 1.3.5.48982 · 仅客户端**
 
-[下载 v1.7.0](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/download/v1.7.0/BetterSearch-1.7.0-SPT-5.0-IL2CPP.zip) · [GitHub 发布页](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/tag/v1.7.0) · [源代码](https://github.com/VolcanoVVV/SPT-BetterSearch)
+[下载 v1.7.1](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/download/v1.7.1/BetterSearch-1.7.1-SPT-5.0-IL2CPP.zip) · [GitHub 发布页](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/tag/v1.7.1) · [源代码](https://github.com/VolcanoVVV/SPT-BetterSearch)
 
 **火山家的搜索增强** 是一款为 SPT 设计的多语言搜索模组。只记得物品的读音、任务里的一句话，或某个技能的加成数值？在对应界面输入你记得的部分，就能筛选结果。
 
@@ -85,7 +85,7 @@ In a non-English interface, enable English item aliases to use names like `Bolts
 #### 拼音和英文名怎么用
 
 - **全拼与简拼**　输入 `luoshuan` 或 `ls` 都能匹配“螺栓”。原文优先，支持高亮的界面会标出读音对应的汉字。
-- **英文物品别名**　开启后，在跳蚤市场、藏身处制造等支持的列表中可输入 `Bolts` 查“螺栓”。商人货架只查当前语言下勾选的字段。
+- **英文物品别名**　新配置默认关闭，升级保留原设置。中文界面可用 `ls` 搜“螺栓”。在 F12 第 01 组开启后，跳蚤市场、藏身处制造等列表也可用 `Bolts` 搜“螺栓”。商人货架只查当前语言下勾选的字段。
 
 #### 安装方法
 
@@ -109,13 +109,13 @@ In a non-English interface, enable English item aliases to use names like `Bolts
 
 [反馈问题](https://github.com/VolcanoVVV/SPT-BetterSearch/issues)时请附上游戏和模组版本、语言、所在界面、搜索词和复现步骤。分享截图或日志前请移除个人信息。
 
-[语言与词库说明](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.0/docs/languages.md) · [第三方许可](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.0/THIRD_PARTY_NOTICES.md)
+[语言与词库说明](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.1/docs/languages.md) · [第三方许可](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.1/THIRD_PARTY_NOTICES.md)
 
 ### 日本語
 
-**v1.7.0 · SPT 5.0 IL2CPP · EFT 1.3.5.48982 · クライアント専用**
+**v1.7.1 · SPT 5.0 IL2CPP · EFT 1.3.5.48982 · クライアント専用**
 
-[ダウンロード v1.7.0](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/download/v1.7.0/BetterSearch-1.7.0-SPT-5.0-IL2CPP.zip) · [GitHub リリースページ](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/tag/v1.7.0) · [ソースコード](https://github.com/VolcanoVVV/SPT-BetterSearch)
+[ダウンロード v1.7.1](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/download/v1.7.1/BetterSearch-1.7.1-SPT-5.0-IL2CPP.zip) · [GitHub リリースページ](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/tag/v1.7.1) · [ソースコード](https://github.com/VolcanoVVV/SPT-BetterSearch)
 
 **Volcano's Better Search** は、SPT でアイテムやタスク、スキルを探しやすくする多言語対応の検索 MOD です。日本語では、漢字に変換せずにひらがなやローマ字で検索できます。
 
@@ -147,7 +147,7 @@ In a non-English interface, enable English item aliases to use names like `Bolts
 
 ローマ字検索は **2 文字から** 有効です。人名や地名などは辞書の読みと異なる場合があります。見つからないときは、画面に表示されている文字の一部を入力してみてください。
 
-英語のアイテム名を使う設定をオンにすると、フリーマーケットやハイドアウトの製造画面で `Bolts` と入力して「ボルト」を探せます。トレーダーの商品一覧では、現在の言語で選択した項目を検索します。
+初期設定では表示言語のアイテム名だけを検索します。更新時は以前の設定が引き継がれます。F12 のグループ 01 で「英語のアイテム名」をオンにすると、フリーマーケットやハイドアウトの製造画面で `Bolts` と入力して「ボルト」を探せます。トレーダーの商品一覧では、現在の言語で選択した項目を検索します。
 
 #### インストール方法
 
@@ -173,13 +173,13 @@ In a non-English interface, enable English item aliases to use names like `Bolts
 
 [不具合の報告](https://github.com/VolcanoVVV/SPT-BetterSearch/issues)には、ゲームと MOD のバージョン、言語、画面、入力した検索語、再現手順を添えてください。画像やログから個人情報を削除してください。
 
-[言語と辞書について](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.0/docs/languages.md) · [ライセンス](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.0/THIRD_PARTY_NOTICES.md)
+[言語と辞書について](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.1/docs/languages.md) · [ライセンス](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.1/THIRD_PARTY_NOTICES.md)
 
 ### 한국어
 
-**v1.7.0 · SPT 5.0 IL2CPP · EFT 1.3.5.48982 · 클라이언트 전용**
+**v1.7.1 · SPT 5.0 IL2CPP · EFT 1.3.5.48982 · 클라이언트 전용**
 
-[v1.7.0 다운로드](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/download/v1.7.0/BetterSearch-1.7.0-SPT-5.0-IL2CPP.zip) · [GitHub 배포 페이지](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/tag/v1.7.0) · [소스 코드](https://github.com/VolcanoVVV/SPT-BetterSearch)
+[v1.7.1 다운로드](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/download/v1.7.1/BetterSearch-1.7.1-SPT-5.0-IL2CPP.zip) · [GitHub 배포 페이지](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/tag/v1.7.1) · [소스 코드](https://github.com/VolcanoVVV/SPT-BetterSearch)
 
 **Volcano's Better Search**는 SPT에서 아이템, 퀘스트, 스킬을 쉽게 찾을 수 있도록 도와주는 다국어 검색 모드입니다. 한글로 검색할 때는 이름 전체를 입력하지 않고 초성만으로도 찾을 수 있습니다.
 
@@ -211,7 +211,7 @@ In a non-English interface, enable English item aliases to use names like `Bolts
 
 초성은 단어에 나오는 순서대로 연속해서 입력하세요. 초성만 입력할 때는 ‘초성 검색’을, 완성된 글자와 자음을 섞어 입력할 때는 ‘자모 검색’을 켜세요.
 
-영어 아이템 이름 검색을 켜면 플리마켓이나 은신처 제작 화면에서 `Bolts`로 ‘볼트’를 찾을 수 있습니다. 상인 상품 목록에서는 현재 게임 언어로 선택한 항목만 검색합니다.
+기본적으로 게임 표시 언어의 아이템 이름만 검색합니다. 업데이트 시 기존 설정이 유지됩니다. F12의 01 그룹에서 ‘영어 아이템 이름’을 켜면 플리마켓이나 은신처 제작 화면에서 `Bolts`로 ‘볼트’를 찾을 수 있습니다. 상인 상품 목록에서는 현재 게임 언어로 선택한 항목만 검색합니다.
 
 #### 설치 방법
 
@@ -237,6 +237,6 @@ In a non-English interface, enable English item aliases to use names like `Bolts
 
 [문제 신고](https://github.com/VolcanoVVV/SPT-BetterSearch/issues) 시 게임 및 모드 버전, 언어, 화면, 입력한 검색어와 재현 방법을 알려 주세요. 스크린샷이나 로그를 공유하기 전에 개인 정보를 지워 주세요.
 
-[언어 및 사전 안내](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.0/docs/languages.md) · [라이선스](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.0/THIRD_PARTY_NOTICES.md)
+[언어 및 사전 안내](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.1/docs/languages.md) · [라이선스](https://github.com/VolcanoVVV/SPT-BetterSearch/blob/v1.7.1/THIRD_PARTY_NOTICES.md)
 
 {.endtabset}

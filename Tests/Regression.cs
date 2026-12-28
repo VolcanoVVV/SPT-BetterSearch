@@ -145,6 +145,31 @@ marks.Clear();
 Check(label.text == "四海为家", "do not overwrite pooled row");
 Check(!marks.Apply(label, "四海", false) && !label.richText, "section highlight off");
 Check(!marks.Apply(label, "PMC") && label.text == "四海为家", "metadata does not highlight the title");
+// The flea market can return an English full/short name while displaying Chinese.
+// Reuse the same label across query changes, as the market does when scrolling.
+var marketLabel = new TMPro.TMP_Text();
+foreach (var (name, alias) in new[]
+{
+	("SIG Sauer 枪托锁定铰链套件", "SIG LSHA"),
+	("SR-3MP 侧导轨（黑红色）", "SR-3MP side rails (Plum)"),
+	("SR-3MP 侧导轨（黑色）", "SR-3MP side rails (Black)"),
+	("一包钉子", "Pack of nails"),
+	("一套工具", "Toolset"),
+	("云尔斯顿香烟", "Wilston cigarettes"),
+	("力百汀抗生素药片", "Augmentin antibiotic pills"),
+	("医疗工具", "Medical tools")
+})
+{
+	marketLabel.text = name;
+	Check(PinyinSearch.Matches(alias, "ls") && !PinyinSearch.Matches(name, "ls"), "English-only ls hit " + name);
+	Check(marks.Apply(marketLabel, name) && !marks.Apply(marketLabel, "ls") &&
+		marketLabel.text == name && !marketLabel.richText, "clear previous mark on alias hit " + name);
+}
+marketLabel.text = "TerraGroup 蓝色 文件夹";
+Check(marks.Apply(marketLabel, "ls") && marketLabel.text == $"TerraGroup {mark}蓝色</mark> 文件夹", "visible initials only");
+marketLabel.text = "Twitch Rivals 2020 半面巾";
+Check(marks.Apply(marketLabel, "ls") && marketLabel.text == $"Twitch Riva{mark}ls</mark> 2020 半面巾", "visible literal only");
+marks.Clear(marketLabel);
 marks.Apply(label, "四海");
 Check(marks.Source(label) == "四海为家", "search source is unmarked");
 marks.Apply(label, "四海");
@@ -273,9 +298,15 @@ using (var stream = new MemoryStream("""
 	Settings.IsPinyinSearchEnabled = Settings.IsPinyinInitialSearchEnabled = true;
 	Check(products[1].Matches("qiuri") && products[1].Matches("qrzb"), "shop pinyin and initials");
 	Check(!products[1].Matches("Autumn"), "shop alias disabled");
+	stream.Position = 0;
+	var untranslated = ShopProduct.Load(stream, "jp")[1];
+	Check(untranslated.Name == "Autumn bundle" && !untranslated.Matches("Autumn"), "missing locale cannot bypass alias switch");
+	stream.Position = 0;
+	Check(ShopProduct.Load(stream, "en")[1].Matches("autumn"), "English UI still matches English names");
 	LanguageSearch.Configure(SearchRules.EnglishNames);
-	Check(products[1].Matches("autumn"), "shop English alias");
+	Check(products[1].Matches("autumn") && untranslated.Matches("autumn"), "shop English alias");
 	LanguageSearch.Configure(SearchRules.None);
+	Check(!products[1].Matches("autumn") && !untranslated.Matches("autumn"), "disable aliases on existing results");
 }
 
 LanguageText.Select("en");
@@ -292,7 +323,7 @@ if (args.Length > 1)
 	{
 		using var catalog = File.OpenRead(args[1]);
 		var rows = ShopProduct.Load(catalog, code);
-		Check(rows.Count > 0 && rows.TrueForAll(x => x.Matches(x.Name)), "local catalog " + code);
+		Check(rows.Count > 0 && rows.TrueForAll(x => x.Matches(x.Name) == (x.LocalName != null)), "local catalog " + code);
 		if (code == "ch") Check(rows.Exists(x => x.Matches("qiuri") && x.Name.Contains("秋日")), "local autumn bundle");
 		Console.WriteLine($"Shop {code} {rows.Count} distinct products");
 	}

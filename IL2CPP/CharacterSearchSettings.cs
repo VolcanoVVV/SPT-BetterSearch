@@ -92,7 +92,7 @@ namespace SearchBarExtended
 			CharacterTrader = config.Bind(CharacterTasksSection, "商人", true, "使用拼音搜索商人昵称和全名。");
 			CharacterLocation = config.Bind(CharacterTasksSection, "地点", true, "使用拼音搜索任务地图。");
 			CharacterTargets = config.Bind(CharacterTasksSection, "任务目标", true, "使用拼音搜索已接任务的目标和子目标。");
-			CharacterRewards = config.Bind(CharacterTasksSection, "奖励物品", true, "扩展匹配已公开奖励的全名、简称和英文物品别名。");
+			CharacterRewards = config.Bind(CharacterTasksSection, "奖励物品", true, "扩展匹配已公开奖励的全名和简称。");
 
 			AchievementBar = config.Bind(AchievementsSection, "显示搜索栏", true, "在成就统计文字和进度条之间显示搜索栏，支持中文、英文、全拼和首字母。");
 			AchievementTitle = config.Bind(AchievementsSection, "成就名称", true, "搜索成就名称，如旅行家、lvxingjia 或 lxj。");

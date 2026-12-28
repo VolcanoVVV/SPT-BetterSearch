@@ -52,7 +52,7 @@ Scav 拾荒者|Scav|Scav Дикий|Scav スカブ|Scav 스캐브
 章节名称|Chapter name~Search visible chapter names.|Название главы~Искать по названиям доступных глав.|チャプター名~表示可能な章の名前を検索します。|챕터명~표시된 챕터 이름을 검색합니다.
 剧情记录|Story notes~Jump to the matching passage in unlocked notes.|Записи~Перейти к совпадению в открытых записях.|記録~入手済みの記録で一致する段落に移動します。|스토리 기록~획득한 기록에서 일치하는 문단으로 이동합니다.
 剧情目标|Story objectives~Include visible objectives, optional steps and hints.|Цели сюжета~Учитывать доступные цели, дополнительные задачи и подсказки.|ストーリー目標~公開済みの目標、任意の目標、ヒントを含めます。|스토리 목표~공개된 목표, 선택 목표 및 힌트를 포함합니다.
-英文物品别名|English item names~Match local items by their English name or short name.|Английские названия~Искать предметы по полному или краткому английскому названию.|英語のアイテム名~英語の正式名や略称でも検索します。|영어 아이템 이름~영어 전체 이름이나 약칭으로도 검색합니다.
+英文物品别名|English item names~By default, search names in the current language only. Enable to also match English names and short names.|Английские названия~По умолчанию поиск идёт только на языке игры. Включите, чтобы также искать по полным и кратким английским названиям.|英語のアイテム名~初期設定ではゲームの表示言語の名前だけを検索します。オンにすると英語の正式名や略称も検索できます。|영어 아이템 이름~기본적으로 게임 표시 언어의 이름만 검색합니다. 켜면 영어 정식 명칭과 약칭으로도 검색할 수 있습니다.
 扩展匹配高亮|Highlight extended matches~Mark results found using language rules.|Подсветка расширенного поиска~Выделять совпадения по языковым правилам.|拡張検索の強調~読みや表記ゆれで一致した箇所を強調します。|확장 검색 강조~언어별 규칙으로 찾은 부분을 강조합니다.
 Ignore separators|Ignore separators~Match AK-74 with ak74 or AK 74.|Пропуск разделителей~Находить АК-74 по запросу АК74.|区切りを無視~AK74でAK-74を検索できます。|구분 기호 무시~AK74로 AK-74를 찾습니다.
 Fold Yo|Treat ё as е~Match either Russian spelling.|Не различать ё и е~Находить «ёлка» по запросу «елка».|ё と е を同一視~ロシア語の表記ゆれを吸収します。|ё와 е 구분 안 함~두 표기를 함께 검색합니다.

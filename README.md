@@ -15,7 +15,7 @@
   <a href="CHANGELOG.md">更新日志</a>
 </p>
 
-**v1.7.0 · SPT 5.0 IL2CPP** 提供五语 F12 设置、商人商品字段筛选和技能效果搜索。覆盖升级时可保留原有配置。[中英文更新说明](docs/releases/v1.7.0.md) · [SPT 发布文案](docs/SPT-Forge.md)。详见 [多语言用法、词库出处与许可](docs/languages.md)。
+**v1.7.1 · SPT 5.0 IL2CPP** 新配置默认只查当前语言的物品名。升级会保留已保存的“英文物品别名”设置。[中英文更新说明](docs/releases/v1.7.1.md) · [SPT 发布文案](docs/SPT-Forge.md)。详见 [多语言用法、词库出处与许可](docs/languages.md)。
 
 [中文 · English · Русский · 日本語 · 한국어](docs/languages.md) — The SPT 5.0 release follows the game language. It includes Chinese pinyin, Russian transliteration, Japanese kana, romaji and kanji readings, Korean initial consonants and English item aliases.
 
@@ -56,11 +56,11 @@
 
 SPT 3.11 对应的游戏版本中没有本模组所适配的仓库搜索窗口，因此该版本不会显示相关配置项。5.0 对应 EFT 48982。Mono 与 IL2CPP 安装包不可混用。
 
-表中的勾选表示该构建包含对应功能。1.7.0 已通过 SPT 5.0 IL2CPP 编译检查。使用 SPT 5.0.0 正式版程序集离线验证了插件识别、62 个补丁目标和 18 个反射成员。新增界面的实际显示和交互仍需在游戏内验证。
+表中的勾选表示该构建包含对应功能。1.7.1 已通过 SPT 5.0 IL2CPP 编译检查。使用 SPT 5.0.0 正式版程序集离线验证了插件识别、62 个补丁目标和 18 个反射成员。新增界面的实际显示和交互仍需在游戏内验证。
 
 ## 安装
 
-1. SPT 5.0 请从 [GitHub Releases](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/tag/v1.7.0) 下载 `BetterSearch-1.7.0-SPT-5.0-IL2CPP.zip`。旧版 Mono 请使用对应版本的构建。
+1. SPT 5.0 请从 [GitHub Releases](https://github.com/VolcanoVVV/SPT-BetterSearch/releases/tag/v1.7.1) 下载 `BetterSearch-1.7.1-SPT-5.0-IL2CPP.zip`。旧版 Mono 请使用对应版本的构建。
 2. 将压缩包内的 `BepInEx` 文件夹解压到 SPT 游戏根目录。
 3. 确认最终文件位于：
 
@@ -120,7 +120,7 @@ BepInEx/config/com.volcano.bettersearch.cfg
 | 日本語 | `ぼると`、`boruto`、`でんし` | ボルト、電子部品 |
 | 한국어 | `ㅂㅌ`、`드ㄹ` | 볼트、드라이버 |
 
-非英语界面还可启用英文物品别名。查找范围、输入习惯、词库重建步骤和限制见 [语言指南](docs/languages.md)。
+默认按当前界面语言搜索物品名称，保留中文拼音、简拼等语言规则及名称中的英文型号。非英语界面可在 **F12 → 01. 基础与语言 → 英文物品别名** 启用额外的英文全名和简称匹配。已有配置会保留保存的开关值。详见 [语言指南](docs/languages.md)。
 
 ### SPT 5.0 角色界面
 

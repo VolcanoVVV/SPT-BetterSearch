@@ -16,7 +16,7 @@ namespace SearchBarExtended
 	{
 		internal const string PluginGuid = "com.volcano.bettersearch";
 		internal const string PluginName = "火山家的搜索增强";
-		internal const string PluginVersion = "1.7.0";
+		internal const string PluginVersion = "1.7.1";
 
 		internal static SearchBarExtendedPlugin Instance { get; private set; }
 
@@ -276,7 +276,7 @@ namespace SearchBarExtended
 					CategorySearchHistoryManager.OnSettingsChanged();
 				if (shared || highlighting || setting == Settings.FixFleaSearch || setting == Settings.FixHandbookSearch ||
 					setting == Settings.IncludeCategories)
-					CategorySearchHighlightManager.OnSettingsChanged(setting == Settings.IncludeCategories);
+					CategorySearchHighlightManager.OnSettingsChanged(rules || setting == Settings.IncludeCategories);
 				if (shared || highlighting || history || setting == Settings.EnableTaskListSearchBar ||
 					section == Settings.SearchTaskTitle.Definition.Section)
 					QuestSearchFilterManager.OnSettingsChanged();
